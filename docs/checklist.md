@@ -1,0 +1,137 @@
+# Progress checklist
+
+The single place for task status. Task details are in the linked backlogs.
+
+- `[ ]` to do
+- `[x]` completed: the task's "Done when" is met and its checks pass
+
+A release is complete when its learner review is ticked, and only the learner ticks that.
+
+## Progress
+
+| Release | Completed | Total |
+|---|---|---|
+| Before development | 6 | 7 |
+| [Release 1: see a scale](backlog/release-1.md) | 0 | 18 |
+| [Release 2: connect the neck](backlog/release-2.md) | 0 | 12 |
+| [Release 3: hear it](backlog/release-3.md) | 0 | 10 |
+| [Release 4: listen to me](backlog/release-4.md) | 0 | 10 |
+| [Release 5: practise and test](backlog/release-5.md) | 0 | 9 |
+| [Release 6: recognise chords (stretch)](backlog/release-6.md) | 0 | 7 |
+| [Later](backlog/later.md) | 0 | 5 |
+
+## Before development
+
+- [x] Agree the vision and technology
+- [x] Write the user journey
+- [x] Write the user stories and acceptance criteria
+- [x] Start the architectural decision records
+- [x] Confirm how positions are fingered
+- [x] Create the release backlogs and this checklist
+- [ ] Learner review of the backlogs
+
+## Release 1: see a scale
+
+[Backlog](backlog/release-1.md)
+
+- [ ] **R1-01** Set up the project with Svelte, TypeScript, Vite, linting, unit tests and browser tests (All)
+- [ ] **R1-02** Publish automatically to GitHub Pages (US-05)
+- [ ] **R1-03** Build the theory module for keys, modes, pentatonic and blues scales (US-02, US-03)
+- [ ] **R1-04** Model the guitar's strings, tuning and frets (US-01, US-20)
+- [ ] **R1-05** Generate the seven modal positions (US-03)
+- [ ] **R1-06** Draw the fretboard (US-01)
+- [ ] **R1-07** Add the key and scale picker (US-02)
+- [ ] **R1-08** Add the mode picker and position view (US-03)
+- [ ] **R1-09** Compare modes that share a root (US-03)
+- [ ] **R1-10** Add root, 3rd and 5th overlays with a key to the colours (US-04)
+- [ ] **R1-11** Add note label options (US-07)
+- [ ] **R1-12** Build the desktop, tablet and phone layouts (US-05)
+- [ ] **R1-13** Make the app accessible (US-05)
+- [ ] **R1-14** Save the view and support shareable links (US-06)
+- [ ] **R1-15** Make the app installable, offline and protected by a content security policy (US-06)
+- [ ] **R1-16** Trial the microphone using a small test page (US-15, US-16)
+- [ ] **R1-17** Test the release (US-01 to US-07)
+- [ ] **R1-18** Learner review (US-01 to US-07)
+
+## Release 2: connect the neck
+
+[Backlog](backlog/release-2.md)
+
+- [ ] **R2-01** Generate the five pentatonic and blues positions (US-08)
+- [ ] **R2-02** Step through positions (US-08)
+- [ ] **R2-03** Show the neighbouring position (US-08)
+- [ ] **R2-04** Work out the chords in each key (US-10, US-11)
+- [ ] **R2-05** Add the chord picker and highlighting (US-10)
+- [ ] **R2-06** Add playable chord shapes (US-10)
+- [ ] **R2-07** Work out arpeggios within a position (US-11)
+- [ ] **R2-08** Add the arpeggio overlay (US-11)
+- [ ] **R2-09** Show the arpeggio's playing order (US-11)
+- [ ] **R2-10** Include the new settings in saved views and links (US-06)
+- [ ] **R2-11** Test the release (US-08, US-10, US-11)
+- [ ] **R2-12** Learner review (US-08, US-10, US-11)
+
+## Release 3: hear it
+
+[Backlog](backlog/release-3.md)
+
+- [ ] **R3-01** Choose how guitar sounds are made and build the sound module (US-12)
+- [ ] **R3-02** Play a note when tapped (US-12)
+- [ ] **R3-03** Build accurate beat timing (US-12, US-13)
+- [ ] **R3-04** Play scales, positions and arpeggios (US-12)
+- [ ] **R3-05** Add metronome controls (US-13)
+- [ ] **R3-06** Make scale playback follow the metronome (US-13)
+- [ ] **R3-07** Add gradual tempo increases (US-13)
+- [ ] **R3-08** Add the drone (US-14)
+- [ ] **R3-09** Test the release (US-12 to US-14)
+- [ ] **R3-10** Learner review (US-12 to US-14)
+
+## Release 4: listen to me
+
+[Backlog](backlog/release-4.md)
+
+- [ ] **R4-01** Settle the listening approach using the trial results (US-15, US-16)
+- [ ] **R4-02** Add microphone start, stop and listening indicator (US-16)
+- [ ] **R4-03** Build single-note detection (US-15, US-16)
+- [ ] **R4-04** Ignore silence and background noise (US-16)
+- [ ] **R4-05** Add the tuner (US-15)
+- [ ] **R4-06** Highlight the note being played (US-16)
+- [ ] **R4-07** Stop the app from hearing itself (US-16)
+- [ ] **R4-08** Handle refused permission and quiet signals (US-16)
+- [ ] **R4-09** Test the release (US-15, US-16)
+- [ ] **R4-10** Learner review (US-15, US-16)
+
+## Release 5: practise and test
+
+[Backlog](backlog/release-5.md)
+
+- [ ] **R5-01** Build the guided exercise logic (US-17)
+- [ ] **R5-02** Add the guided practice screen (US-17)
+- [ ] **R5-03** Show results after an exercise (US-17)
+- [ ] **R5-04** Build the quiz logic and screen (US-18)
+- [ ] **R5-05** Add "find the note" questions (US-18)
+- [ ] **R5-06** Add "name the interval" questions (US-18)
+- [ ] **R5-07** Add "where does this mode start?" questions (US-18)
+- [ ] **R5-08** Test the release (US-17, US-18)
+- [ ] **R5-09** Learner review (US-17, US-18)
+
+## Release 6: recognise chords (stretch)
+
+[Backlog](backlog/release-6.md)
+
+- [ ] **R6-01** Gather chord recordings and agree an accuracy target (US-19)
+- [ ] **R6-02** Trial chord detection (US-19)
+- [ ] **R6-03** Match the sound to chords in the selected key (US-19)
+- [ ] **R6-04** Show "not sure" for weak matches (US-19)
+- [ ] **R6-05** Show the recognised chord on the fretboard (US-19)
+- [ ] **R6-06** Test the release (US-19)
+- [ ] **R6-07** Learner review (US-19)
+
+## Later
+
+[Backlog](backlog/later.md)
+
+- [ ] **L-01** Work out diagonal pentatonic patterns (US-09)
+- [ ] **L-02** Add the diagonal pentatonic view (US-09)
+- [ ] **L-03** Add a left-handed view (US-20)
+- [ ] **L-04** Add alternate tunings (US-20)
+- [ ] **L-05** Add a capo (US-20)
