@@ -60,6 +60,10 @@
   const y = (string: number) => top + (5 - string) * row;
   const text = (n: BoardNote) =>
     labels === 'none' ? '' : pretty(labels === 'names' ? n.note.name : n.note.interval);
+  const ROLE_NAMES: Record<Role, string> = { root: 'root', third: '3rd', fifth: '5th' };
+  const describe = (n: BoardNote) =>
+    `${n.fret ? `fret ${n.fret}` : 'open'} ${pretty(n.note.name)}` +
+    (n.note.role ? ` (${ROLE_NAMES[n.note.role]})` : '');
   const roleOf = (n: BoardNote) => (n.note.role && highlights[n.note.role] ? n.note.role : null);
 </script>
 
@@ -124,7 +128,7 @@
           <li>
             {name} string: {notes
               .filter((n) => n.inPosition && n.string === s)
-              .map((n) => `fret ${n.fret} ${pretty(n.note.name)}`)
+              .map(describe)
               .join(', ')}
           </li>
         {/each}

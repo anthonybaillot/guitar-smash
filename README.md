@@ -10,6 +10,9 @@ Needs Node.js 22 or later.
 npm install
 npm run dev      # start the app locally
 npm run check    # lint, types, unit tests, build and browser tests
+
+# Try the finished build, including offline use
+npm run build && npm run preview
 ```
 
 The browser tests need Chromium. Install it once with `npx playwright install --with-deps chromium`.

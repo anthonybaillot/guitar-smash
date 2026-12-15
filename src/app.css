@@ -3,7 +3,7 @@
   --bg: #a9dcc9;
   --ink: #14241f;
   --panel: #fff;
-  --line: #14241f80;
+  --line: #14241fb0;
   --on: #14241f;
   --on-ink: #fff;
   /* The fretboard looks the same in light and dark mode. */
@@ -19,7 +19,7 @@
     --bg: #10302a;
     --ink: #eef7f2;
     --panel: #1b443b;
-    --line: #eef7f280;
+    --line: #eef7f2a0;
     --on: #eef7f2;
     --on-ink: #14241f;
   }
@@ -63,6 +63,7 @@ label {
   font-weight: 600;
 }
 select,
+input,
 button {
   min-height: 44px;
   padding: 8px 14px;
@@ -149,6 +150,22 @@ legend {
 }
 .row svg {
   flex: none;
+}
+.shared {
+  align-self: center;
+  font-weight: 600;
+}
+.manual {
+  flex-wrap: wrap;
+}
+/* Windows high contrast mode removes our colours, so use its own for chosen buttons. */
+@media (forced-colors: active) {
+  button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
 .sr-only {
   position: absolute;

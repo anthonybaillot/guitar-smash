@@ -20,11 +20,12 @@ Progress is tracked in the [checklist](../checklist.md). Full acceptance criteri
 | R1-12 | Build the desktop, tablet and phone layouts | US-05 | The whole neck or a seven-fret position fits at the sizes in the story, and rotation keeps the selection | R1-08 |
 | R1-13 | Make the app accessible | US-05 | Every control works by keyboard, and contrast and target sizes meet the story | R1-10, R1-11, R1-12 |
 | R1-14 | Save the view and support shareable links | US-06 | Views restore on reopening and from a copied link, and invalid values are handled | R1-10, R1-11 |
-| R1-15 | Make the app installable, offline and protected by a content security policy | US-06 | It opens without a connection after one visit, and updates do not leave users on an old version | R1-02 |
-| R1-16 | Trial the microphone using a small test page | US-15, US-16 | Accuracy and delay are measured on the learner's phone and computer through an amp, and added to [ADR-0008](../adr/0008-on-device-microphone-analysis.md) | R1-02 |
-| R1-17 | Test the release | US-01 to US-07 | All acceptance criteria pass in Safari, Chrome, Edge and Firefox | R1-01 to R1-15 |
+| R1-15 | Make the app installable, offline and protected by a content security policy | US-06 | It opens without a connection after one visit, and updates do not leave users on an old version | R1-01 |
+| R1-16 | Trial the microphone using a small test page | US-15, US-16 | Accuracy and delay are measured on the learner's phone and computer through an amp, and added to [ADR-0008](../adr/0008-on-device-microphone-analysis.md) | R1-01; phone half needs R1-02 |
+| R1-17 | Test the release | US-01 to US-07 | All acceptance criteria pass in Safari, Chrome, Edge and Firefox | R1-01 to R1-15, including offline use and links on a real phone |
 | R1-18 | Learner review | US-01 to US-07 | The learner has used it in a real practice session, and feedback is added to the backlog | R1-17 |
 
 ## Notes
+- Publishing (R1-02) is deferred at the learner's request. Everything that does not need a real phone goes ahead without it.
 - Pentatonic and blues scales appear across the whole neck in this release. Their positions come in release 2.
 - The microphone trial is here because it is the biggest unknown. It does not hold up the rest of the release, but needs the learner and their guitar.

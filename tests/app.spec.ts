@@ -11,7 +11,7 @@ const press = (page: import('@playwright/test').Page, name: string | RegExp) =>
 test('opens on E Aeolian at fret 12', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('E Aeolian');
   await expect(page.locator('[data-string="0"][data-fret="12"]')).toHaveAttribute('data-role', 'root');
-  await expect(page.getByText('Low E string: fret 12 E, fret 14 F♯, fret 15 G')).toBeAttached();
+  await expect(page.getByText('Low E string: fret 12 E (root), fret 14 F♯, fret 15 G (3rd)')).toBeAttached();
 });
 
 test('changes mode, place on the neck and key', async ({ page }) => {
