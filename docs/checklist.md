@@ -11,8 +11,8 @@ A release is complete when its learner review is ticked, and only the learner ti
 
 | Release | Completed | Total |
 |---|---|---|
-| Before development | 6 | 7 |
-| [Release 1: see a scale](backlog/release-1.md) | 0 | 18 |
+| Before development | 7 | 7 |
+| [Release 1: see a scale](backlog/release-1.md) | 10 | 18 |
 | [Release 2: connect the neck](backlog/release-2.md) | 0 | 12 |
 | [Release 3: hear it](backlog/release-3.md) | 0 | 10 |
 | [Release 4: listen to me](backlog/release-4.md) | 0 | 10 |
@@ -28,23 +28,23 @@ A release is complete when its learner review is ticked, and only the learner ti
 - [x] Start the architectural decision records
 - [x] Confirm how positions are fingered
 - [x] Create the release backlogs and this checklist
-- [ ] Learner review of the backlogs
+- [x] Learner review of the backlogs
 
 ## Release 1: see a scale
 
 [Backlog](backlog/release-1.md)
 
-- [ ] **R1-01** Set up the project with Svelte, TypeScript, Vite, linting, unit tests and browser tests (All)
+- [x] **R1-01** Set up the project with Svelte, TypeScript, Vite, linting, unit tests and browser tests (All)
 - [ ] **R1-02** Publish automatically to GitHub Pages (US-05)
-- [ ] **R1-03** Build the theory module for keys, modes, pentatonic and blues scales (US-02, US-03)
-- [ ] **R1-04** Model the guitar's strings, tuning and frets (US-01, US-20)
-- [ ] **R1-05** Generate the seven modal positions (US-03)
-- [ ] **R1-06** Draw the fretboard (US-01)
-- [ ] **R1-07** Add the key and scale picker (US-02)
-- [ ] **R1-08** Add the mode picker and position view (US-03)
-- [ ] **R1-09** Compare modes that share a root (US-03)
-- [ ] **R1-10** Add root, 3rd and 5th overlays with a key to the colours (US-04)
-- [ ] **R1-11** Add note label options (US-07)
+- [x] **R1-03** Build the theory module for keys, modes, pentatonic and blues scales (US-02, US-03)
+- [x] **R1-04** Model the guitar's strings, tuning and frets (US-01, US-20)
+- [x] **R1-05** Generate the seven modal positions (US-03)
+- [x] **R1-06** Draw the fretboard (US-01)
+- [x] **R1-07** Add the key and scale picker (US-02)
+- [x] **R1-08** Add the mode picker and position view (US-03)
+- [x] **R1-09** Compare modes that share a root (US-03)
+- [x] **R1-10** Add root, 3rd and 5th overlays with a key to the colours (US-04)
+- [x] **R1-11** Add note label options (US-07)
 - [ ] **R1-12** Build the desktop, tablet and phone layouts (US-05)
 - [ ] **R1-13** Make the app accessible (US-05)
 - [ ] **R1-14** Save the view and support shareable links (US-06)
