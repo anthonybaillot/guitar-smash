@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guitar Smash mock-up</title>
+<meta name="claude:search" content="Interactive mock-up of a guitar scale learning app. Choose a key and one of seven modes to see its three-note-per-string position on a rosewood fretboard, with roots, 3rds and 5ths highlighted. Surf green page with a dark fretboard. Also known as a fretboard visualiser or scale finder.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Yellowtail&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#a9dcc9,#10302a);--ink:light-dark(#14241f,#eef7f2);--panel:light-dark(#fff,#1b443b);
+--on:light-dark(#14241f,#eef7f2);--onink:light-dark(#fff,#14241f);--line:light-dark(#14241f66,#eef7f266);
+--wood:#3b2320;--fret:#b9aca3;--string:#e6ddd2;--root:#d2341d;--third:#ffc93c;--fifth:#7cd3ee;--note:#f6efe6;--dark:#1d1210}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1500px;margin:auto;padding-inline:max(16px,2.5vw)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-top:14px}
+.logo{font:34px/1.2 Yellowtail,cursive}
+label{font-weight:600;display:flex;align-items:center;gap:10px}
+select,button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+:focus-visible{outline:3px solid var(--root);outline-offset:2px}
+.title{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 20px;margin:18px 0 14px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;margin:0}
+.title p{margin:4px 0;font-size:17px}
+.modes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.modes button{padding:9px 6px;display:grid;gap:3px}
+.modes span{font-weight:400;font-size:14px}
+.board{background:var(--wood);border-radius:12px;overflow-x:auto;margin-inline:calc(-1*min(1vw,12px))}
+svg{display:block}
+svg text{font-family:Figtree,system-ui,sans-serif;font-weight:800;text-anchor:middle;dominant-baseline:central}
+.controls{display:flex;flex-wrap:wrap;gap:18px 36px;margin:20px 0}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:600;padding:0;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{display:flex;align-items:center;gap:9px}
+.row svg{flex:none}
+.foot{font-size:14px;margin:0 0 24px}
+@media(max-width:820px){.modes{display:flex;overflow-x:auto;margin-inline:-16px;padding:4px 16px}.modes button{flex:0 0 108px}}
+@media(max-width:600px){.title{margin-top:10px}.controls{gap:16px}fieldset{width:100%}.row button{padding-inline:11px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Guitar Smash</div>
+  <label for="key">Key <select id="key"></select></label>
+</header>
+<main>
+  <div class="title"><h1 id="name"></h1><p id="where" aria-live="polite"></p></div>
+  <div class="modes" id="modes" role="group" aria-label="Mode"></div>
+  <div class="board" id="board" tabindex="0" role="group" aria-label="Fretboard"></div>
+  <div class="controls">
+    <fieldset><legend>Highlight</legend><div class="row" id="hi"></div></fieldset>
+    <fieldset><legend>Show</legend><div class="row" id="view"></div></fieldset>
+    <fieldset><legend>Labels</legend><div class="row" id="lab"></div></fieldset>
+    <fieldset><legend>Place on neck</legend><div class="row" id="oct"></div></fieldset>
+  </div>
+  <p class="foot">Style mock-up for release 1. Pentatonic and blues scales, saving and sharing are not included yet.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),L='CDEFGAB',P=[0,2,4,5,7,9,11],MAJ=[0,2,4,5,7,9,11];
+const KEYS=['C','G','D','A','E','B','F#','Db','Ab','Eb','Bb','F'];
+const MODES=['Ionian','Dorian','Phrygian','Lydian','Mixolydian','Aeolian','Locrian'];
+const TUNE=[40,45,50,55,59,64],mod=n=>(n%12+12)%12,nice=s=>s.replace('#','♯').replace('b','♭');
+const pcOf=n=>mod(P[L.indexOf(n[0])]+(n[1]=='#'?1:n[1]=='b'?-1:0));
+// Seven correctly spelled notes: one per letter
+const scale=k=>MAJ.map((s,i)=>{const l=(L.indexOf(k[0])+i)%7,pc=mod(pcOf(k)+s),d=mod(pc-P[l]+6)-6;
+  return{pc,name:L[l]+(d>0?'#'.repeat(d):'b'.repeat(-d))}});
+const st={key:'G',mode:5,hi:{root:1,third:1,fifth:1},view:'faded',lab:'names',oct:null};
+const notes=()=>scale(st.key);
+const low=m=>mod(notes()[m].pc-4);
+// Three notes per string, climbing from the mode's root on the low E string
+function position(start){const pcs=notes().map(n=>n.pc),out=[];let p=40+start;
+  while(out.length<18){if(pcs.includes(mod(p))){const s=Math.floor(out.length/3);out.push([s,p-TUNE[s]])}p++}return out}
+const high=()=>st.oct??low(st.mode)<3;
+const start=m=>low(m)+(low(m)<3?12:0);
+function interval(i){const n=notes(),semi=mod(n[(st.mode+i)%7].pc-n[st.mode].pc),d=semi-MAJ[i];return(d<0?'♭':d>0?'♯':'')+(i+1)}
+function shape(role,x,y,r){
+  if(role=='root')return`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="${r*.28}" fill="var(--root)"/>`;
+  if(role=='third')return`<polygon points="${[0,1,2,3,4,5].map(i=>{const a=Math.PI/3*i;return(x+r*1.12*Math.cos(a)).toFixed(1)+','+(y+r*1.12*Math.sin(a)).toFixed(1)}).join(' ')}" fill="var(--third)"/>`;
+  if(role=='fifth')return`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--fifth)"/><circle cx="${x}" cy="${y}" r="${r*.83}" fill="none" stroke="var(--dark)" stroke-width="1.5"/>`;
+  return`<circle cx="${x}" cy="${y}" r="${r*.9}" fill="var(--note)"/>`}
+function board(){
+  const el=$('board'),w=el.clientWidth;if(!w)return;
+  const phone=w<600,pos=position(low(st.mode)+(high()?12:0)),fr=pos.map(p=>p[1]),lo=Math.min(...fr);
+  const whole=st.view=='whole',from=phone&&!whole?Math.min(lo,16):0,to=phone&&!whole?from+6:22;
+  const nCol=to-from+1,pad=phone?8:12,cw=Math.max(whole&&phone?46:0,(w-2*pad)/nCol),W=cw*nCol+2*pad;
+  const rh=phone?46:Math.min(58,Math.max(40,cw*.86)),top=rh*.62,H=top+rh*5+rh*.62+30;
+  const X=f=>pad+(f-from+.5)*cw,Y=s=>top+(5-s)*rh,r=Math.min(cw*.43,rh*.43,23),end=Y(0)+rh*.5;
+  let o=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${$('name').textContent}, ${$('where').textContent}">`;
+  for(let f=from;f<=to;f++){const x=X(f);
+    if([3,5,7,9,15,17,19,21].includes(f))o+=`<circle cx="${x}" cy="${top+2.5*rh}" r="${rh*.15}" fill="#d9cdbd" opacity=".55"/>`;
+    if(f==12)for(const s of[1.5,3.5])o+=`<circle cx="${x}" cy="${top+s*rh}" r="${rh*.15}" fill="#d9cdbd" opacity=".55"/>`;
+    const nut=f==0;o+=`<rect x="${x+cw/2-(nut?3:1)}" y="${top-rh*.5}" width="${nut?6:2}" height="${end-top+rh*.5}" fill="${nut?'#f6efe6':'var(--fret)'}" opacity="${nut?1:.75}"/>`;
+    o+=`<text x="${x}" y="${H-17}" font-size="14" fill="${[0,3,5,7,9,12,15,17,19,21].includes(f)?'#f6efe6':'#c4b3aa'}">${f||'Open'}</text>`}
+  for(let s=0;s<6;s++)o+=`<rect x="0" y="${Y(s)-(6-s)*.3}" width="${W}" height="${1+(5-s)*.6}" fill="var(--string)" opacity=".8"/>`;
+  const ns=notes(),roles={0:'root',2:'third',4:'fifth'},inPos=new Set(pos.map(p=>p.join()));
+  for(const faded of[1,0])for(let s=0;s<6;s++)for(let f=from;f<=to;f++){
+    const i=ns.findIndex(n=>n.pc==mod(TUNE[s]+f));if(i<0)continue;
+    const inside=whole||inPos.has(s+','+f);if(inside==!!faded||(faded&&st.view=='only'))continue;
+    const deg=(i-st.mode+7)%7,role=st.hi[roles[deg]]?roles[deg]:'',x=X(f),y=Y(s);
+    const t=st.lab=='names'?nice(ns[i].name):st.lab=='intervals'?interval(deg):'';
+    if(faded)o+=`<circle cx="${x}" cy="${y}" r="${r*.68}" fill="#5b403a" stroke="#8d746b"/><text x="${x}" y="${y}" font-size="${Math.max(11,r*.68)}" fill="#e3d5cb">${t}</text>`;
+    else o+=shape(role,x,y,r)+`<text x="${x}" y="${y+.5}" font-size="${Math.max(13,r*.95)}" fill="${role=='root'?'#fff':'var(--dark)'}">${t}</text>`}
+  el.innerHTML=o+'</svg>';
+}
+const group=(id,items,cur,set)=>{const focus=document.activeElement?.parentNode==$(id)?[...$(id).children].indexOf(document.activeElement):-1;
+  $(id).innerHTML=items.map(([v,h])=>`<button type="button" aria-pressed="${!!cur(v)}">${h}</button>`).join('');
+  [...$(id).children].forEach((b,i)=>b.onclick=()=>{set(items[i][0]);draw()});if(focus>=0)$(id).children[focus]?.focus()};
+function draw(){
+  const n=notes(),s=low(st.mode)+(high()?12:0);
+  $('name').textContent=nice(n[st.mode].name)+' '+MODES[st.mode];
+  $('where').textContent=`${nice(n[0].name)} major / ${nice(n[5].name)} minor. Starts on the low E string, ${s?'fret '+s:'open'}.`;
+  group('modes',MODES.map((m,i)=>[i,`${m}<span>${nice(n[i].name)}, fret ${start(i)}</span>`]),v=>v==st.mode,v=>{st.mode=v;st.oct=null});
+  const ms=$("modes"),on=ms.children[st.mode];ms.scrollLeft=on.offsetLeft-ms.offsetLeft-(ms.clientWidth-on.offsetWidth)/2;
+  const ic=r=>`<svg width="22" height="22" aria-hidden="true">${shape(r,11,11,9)}</svg>`;
+  group('hi',[['root',ic('root')+'Root'],['third',ic('third')+'3rd'],['fifth',ic('fifth')+'5th']],v=>st.hi[v],v=>st.hi[v]=!st.hi[v]);
+  group('view',[['faded','Position in key'],['only','Position only'],['whole','Whole neck']],v=>v==st.view,v=>st.view=v);
+  group('lab',[['names','Notes'],['intervals','Intervals'],['none','None']],v=>v==st.lab,v=>st.lab=v);
+  const l=low(st.mode),opts=[[false,l?'Fret '+l:'Open']];
+  if(Math.max(...position(l+12).map(p=>p[1]))<=22)opts.push([true,'Fret '+(l+12)]);
+  group('oct',opts,v=>v==high(),v=>st.oct=v);
+  board();
+}
+$('key').innerHTML=KEYS.map(k=>`<option value="${k}">${nice(k)} major / ${nice(scale(k)[5].name)} minor</option>`).join('');
+$('key').value=st.key;$('key').onchange=e=>{st.key=e.target.value;st.oct=null;draw()};
+draw();
+const ro=new ResizeObserver(board);ro.observe($('board'));
+}
+</script>
+</body>
+</html>
