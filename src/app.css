@@ -89,7 +89,9 @@ button[aria-pressed='true'] {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 20px;
-  margin: 18px 0 14px;
+  order: 1;
+  width: 100%;
+  margin: 10px 0 14px;
 }
 h1 {
   margin: 0;
@@ -155,7 +157,7 @@ legend {
   overflow: hidden;
   clip-path: inset(50%);
 }
-@media (max-width: 820px), (max-height: 500px) {
+@media (max-width: 820px) {
   .modes {
     display: flex;
     margin-inline: -16px;
@@ -178,7 +180,7 @@ legend {
     justify-content: space-between;
   }
   .title {
-    margin: 12px 0 8px;
+    margin: 4px 0 8px;
   }
   .controls {
     gap: 16px;
@@ -190,18 +192,71 @@ legend {
     padding-inline: 11px;
   }
 }
-@media (max-height: 500px) {
-  .logo,
-  h1 {
-    font-size: 26px;
-  }
+/* A phone on its side: modes beside the board, so both stay in view. */
+@media (max-height: 500px) and (min-width: 500px) {
   header {
-    padding-top: 6px;
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding-block: 4px;
+  }
+  .logo,
+  .context {
+    display: none;
   }
   .title {
-    margin: 4px 0;
+    flex: 1;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+    order: 0;
+    margin: 0;
+  }
+  h1 {
+    flex: none;
+    font-size: 22px;
+  }
+  .title p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .pickers {
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: auto;
+  }
+  .pickers label {
+    width: auto;
+    font-size: 0;
+    gap: 0;
+  }
+  .pickers select {
+    width: clamp(96px, 19vw, 160px);
+  }
+  .stage.modal {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 12px;
   }
   .modes {
-    margin-bottom: 6px;
+    position: relative;
+    display: block;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    /* Take the board's height rather than adding to it. */
+    height: 0;
+    min-height: 100%;
+  }
+  .modes button {
+    display: block;
+    width: 100%;
+    margin-bottom: 4px;
+    padding: 3px 4px;
+  }
+  .modes span {
+    display: block;
+    font-size: 13px;
   }
 }

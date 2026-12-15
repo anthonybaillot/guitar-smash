@@ -27,5 +27,4 @@ Progress is tracked in the [checklist](../checklist.md). Full acceptance criteri
 
 ## Notes
 - Pentatonic and blues scales appear across the whole neck in this release. Their positions come in release 2.
-- R1-12: in landscape on a phone, the fretboard does not yet fit above the bottom of the screen.
 - The microphone trial is here because it is the biggest unknown. It does not hold up the rest of the release, but needs the learner and their guitar.

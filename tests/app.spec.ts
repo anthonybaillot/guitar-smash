@@ -72,6 +72,29 @@ test('keeps the selection when rotated', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+for (const [width, height] of [
+  [568, 320],
+  [667, 331],
+  [740, 360],
+  [844, 340],
+] as const)
+  test(`fits a phone on its side at ${width}x${height}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone');
+    await page.setViewportSize({ width, height });
+    await press(page, 'Keep E as root');
+    for (const name of ['Ionian', 'Locrian', 'Dorian']) {
+      await press(page, new RegExp(name));
+      await page.evaluate(() => scrollTo(0, 0));
+      const button = page.getByRole('button', { name: new RegExp(name) });
+      await expect(button).toBeInViewport({ ratio: 0.95 });
+      await expect(page.locator('[data-note]')).toHaveCount(18);
+      const board = page.getByRole('region', { name: 'Fretboard' });
+      await expect(board).toBeInViewport({ ratio: 0.99 });
+      expect(await board.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
 test('works with a keyboard', async ({ page }) => {
   await page.getByRole('button', { name: /Dorian/ }).focus();
   await page.keyboard.press('Enter');

@@ -71,7 +71,8 @@ As a learner, I want the app to work on my computer, tablet and phone, so that I
 
 - At 1920x1080 and 1024x768, the whole neck is visible without horizontal scrolling.
 - On a phone 360 px wide in portrait, a complete position is visible without scrolling. Three-note-per-string positions span up to seven frets.
-- On a phone, notes in the position view have a touch target of at least 44x44 px. Elsewhere, controls and notes are at least 24x24 px.
+- On a phone on its side, the whole board and the chosen mode are visible together without scrolling, down to 568x320.
+- On a phone in portrait, notes in the position view have a touch target of at least 44x44 px. Elsewhere, controls and notes are at least 24x24 px.
 - Rotating the device keeps the current selection.
 - Every control works with a keyboard, and text meets WCAG 2.2 AA contrast.
 - It works in current versions of Safari, Chrome, Edge and Firefox.

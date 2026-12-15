@@ -13,8 +13,10 @@
     /** Show only the frets around the position, for small screens. */
     zoom: boolean;
     compact: boolean;
+    /** Shrink the board to fit this height, down to a readable minimum. */
+    maxHeight: number | null;
   }
-  let { notes, title, labels, highlights, changed, zoom, compact }: Props = $props();
+  let { notes, title, labels, highlights, changed, zoom, compact, maxHeight }: Props = $props();
 
   const INLAYS = [3, 5, 7, 9, 15, 17, 19, 21];
   const TOUCH = 46;
@@ -34,12 +36,18 @@
   });
 
   const column = $derived(Math.max(compact ? (zoom ? 0 : TOUCH) : 24, (width - 2 * pad) / view.count));
-  const row = $derived(compact ? TOUCH : Math.min(62, Math.max(40, column * 0.86)));
+  const LABELS = 30;
+  const ROWS = 6.24; // six strings plus the margins above and below them
+  const row = $derived.by(() => {
+    if (!compact) return Math.min(62, Math.max(40, column * 0.86));
+    if (maxHeight === null) return TOUCH;
+    return Math.min(TOUCH, Math.max(34, (maxHeight - LABELS) / ROWS));
+  });
   const radius = $derived(Math.min(column * 0.43, row * 0.43, 25));
   const top = $derived(row * 0.62);
   const bottom = $derived(top + row * 5.5);
   const boardWidth = $derived(column * view.count + 2 * pad);
-  const height = $derived(bottom + row * 0.12 + 30);
+  const height = $derived(bottom + row * 0.12 + LABELS);
   const frets = $derived(Array.from({ length: view.count }, (_, i) => view.from + i));
   // Faded notes first, so highlighted ones are drawn on top.
   const visible = $derived(

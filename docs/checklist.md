@@ -12,7 +12,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 | Release | Completed | Total |
 |---|---|---|
 | Before development | 7 | 7 |
-| [Release 1: see a scale](backlog/release-1.md) | 10 | 18 |
+| [Release 1: see a scale](backlog/release-1.md) | 11 | 18 |
 | [Release 2: connect the neck](backlog/release-2.md) | 0 | 12 |
 | [Release 3: hear it](backlog/release-3.md) | 0 | 10 |
 | [Release 4: listen to me](backlog/release-4.md) | 0 | 10 |
@@ -45,7 +45,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 - [x] **R1-09** Compare modes that share a root (US-03)
 - [x] **R1-10** Add root, 3rd and 5th overlays with a key to the colours (US-04)
 - [x] **R1-11** Add note label options (US-07)
-- [ ] **R1-12** Build the desktop, tablet and phone layouts (US-05)
+- [x] **R1-12** Build the desktop, tablet and phone layouts (US-05)
 - [ ] **R1-13** Make the app accessible (US-05)
 - [ ] **R1-14** Save the view and support shareable links (US-06)
 - [ ] **R1-15** Make the app installable, offline and protected by a content security policy (US-06)

@@ -37,6 +37,7 @@
 
   let innerWidth = $state(0);
   let innerHeight = $state(0);
+  let headerHeight = $state(0);
   let modeStrip = $state<HTMLElement>();
 
   const modal = $derived(scaleType === 'modes');
@@ -47,7 +48,9 @@
     const all = boardNotes(scale, usesPosition ? positionFrom(scale, start) : null);
     return show === 'only' ? all.filter((n) => n.inPosition) : all;
   });
-  const compact = $derived(innerWidth < 600 || innerHeight < 500);
+  // A phone on its side. Keep in step with the last media query in app.css.
+  const landscape = $derived(innerHeight <= 500 && innerWidth >= 500);
+  const compact = $derived(innerWidth < 600 || landscape);
   const title = $derived(pretty(scale.root.name) + scale.name.slice(scale.root.name.length));
 
   const fretName = (fret: number) => (fret ? `Fret ${fret}` : 'Open');
@@ -78,19 +81,33 @@
     chosenStart = null;
   }
 
-  // Keep the chosen mode in sight when the strip scrolls on small screens.
+  // Keep the chosen mode in sight on small screens, including after the header changes height.
   $effect(() => {
     const button = modeStrip?.children[MODES.indexOf(mode)] as HTMLElement | undefined;
-    if (!modeStrip || !button || !innerWidth) return;
-    modeStrip.scrollLeft =
-      button.offsetLeft - modeStrip.offsetLeft - (modeStrip.clientWidth - button.offsetWidth) / 2;
+    if (!modeStrip || !button || !innerWidth || !headerHeight) return;
+    const strip = modeStrip.getBoundingClientRect();
+    const chosen = button.getBoundingClientRect();
+    modeStrip.scrollBy(
+      chosen.left - strip.left - (strip.width - chosen.width) / 2,
+      chosen.top - strip.top - (strip.height - chosen.height) / 2,
+    );
   });
 </script>
 
 <svelte:window bind:innerWidth bind:innerHeight />
 
-<header>
+<header bind:offsetHeight={headerHeight}>
   <div class="logo">Guitar Smash</div>
+  <div class="title">
+    <h1>{title}</h1>
+    <p aria-live="polite">
+      <span class="context">
+        {keyLabel(key)}.
+        {#if usesPosition}Starts on the low E string, {start ? `fret ${start}` : 'open'}.{/if}
+      </span>
+      {#if comparison}<span class="comparison">{comparison.text}</span>{/if}
+    </p>
+  </div>
   <div class="pickers">
     <label>
       Key
@@ -111,15 +128,7 @@
 </header>
 
 <main>
-  <div class="title">
-    <h1>{title}</h1>
-    <p aria-live="polite">
-      {keyLabel(key)}.
-      {#if usesPosition}Starts on the low E string, {start ? `fret ${start}` : 'open'}.{/if}
-      {#if comparison}<span class="comparison">{comparison.text}</span>{/if}
-    </p>
-  </div>
-
+  <div class="stage" class:modal>
   {#if modal}
     <div class="modes" role="group" aria-label="Mode" bind:this={modeStrip}>
       {#each MODES as m (m)}
@@ -145,7 +154,9 @@
     {compact}
     changed={comparison?.changed ?? []}
     zoom={compact && usesPosition}
+    maxHeight={landscape ? innerHeight - headerHeight - 8 : null}
   />
+  </div>
 
   <div class="controls">
     <fieldset>
