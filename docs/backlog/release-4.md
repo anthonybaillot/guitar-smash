@@ -18,4 +18,6 @@ Progress is tracked in the [checklist](../checklist.md). Full acceptance criteri
 | R4-10 | Learner review | US-15, US-16 | The learner has used it in practice, and feedback is added to the backlog | R4-09 |
 
 ## Notes
+- Single-note detection and microphone code from the trial is already in `src/lib/audio`. The trial page itself is in commit 685f09d if it is useful again.
+- R4-03 should fix the octave errors and slow notes listed in [ADR-0008](../adr/0008-on-device-microphone-analysis.md).
 - Test recordings are made separately with the learner's agreement. The app itself never records.

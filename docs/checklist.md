@@ -12,10 +12,10 @@ A release is complete when its learner review is ticked, and only the learner ti
 | Release | Completed | Total |
 |---|---|---|
 | Before development | 7 | 7 |
-| [Release 1: see a scale](backlog/release-1.md) | 14 | 18 |
+| [Release 1: see a scale](backlog/release-1.md) | 16 | 18 |
 | [Release 2: connect the neck](backlog/release-2.md) | 0 | 12 |
 | [Release 3: hear it](backlog/release-3.md) | 0 | 10 |
-| [Release 4: listen to me](backlog/release-4.md) | 0 | 10 |
+| [Release 4: listen to me](backlog/release-4.md) | 1 | 10 |
 | [Release 5: practise and test](backlog/release-5.md) | 0 | 9 |
 | [Release 6: recognise chords (stretch)](backlog/release-6.md) | 0 | 7 |
 | [Later](backlog/later.md) | 0 | 5 |
@@ -35,7 +35,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 [Backlog](backlog/release-1.md)
 
 - [x] **R1-01** Set up the project with Svelte, TypeScript, Vite, linting, unit tests and browser tests (All)
-- [ ] **R1-02** Publish automatically to GitHub Pages (US-05)
+- [x] **R1-02** Publish automatically to GitHub Pages (US-05)
 - [x] **R1-03** Build the theory module for keys, modes, pentatonic and blues scales (US-02, US-03)
 - [x] **R1-04** Model the guitar's strings, tuning and frets (US-01, US-20)
 - [x] **R1-05** Generate the seven modal positions (US-03)
@@ -49,7 +49,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 - [x] **R1-13** Make the app accessible (US-05)
 - [x] **R1-14** Save the view and support shareable links (US-06)
 - [x] **R1-15** Make the app installable, offline and protected by a content security policy (US-06)
-- [ ] **R1-16** Trial the microphone using a small test page (US-15, US-16)
+- [x] **R1-16** Trial the microphone using a small test page (US-15, US-16)
 - [ ] **R1-17** Test the release (US-01 to US-07)
 - [ ] **R1-18** Learner review (US-01 to US-07)
 
@@ -89,7 +89,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 
 [Backlog](backlog/release-4.md)
 
-- [ ] **R4-01** Settle the listening approach using the trial results (US-15, US-16)
+- [x] **R4-01** Settle the listening approach using the trial results (US-15, US-16)
 - [ ] **R4-02** Add microphone start, stop and listening indicator (US-16)
 - [ ] **R4-03** Build single-note detection (US-15, US-16)
 - [ ] **R4-04** Ignore silence and background noise (US-16)

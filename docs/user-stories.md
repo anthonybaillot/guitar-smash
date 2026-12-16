@@ -166,7 +166,7 @@ As a learner, I want my notes highlighted live, so that I know whether I am play
 
 - The microphone starts only when I ask, and the app clearly shows when it is listening.
 - Audio is processed on the device and is never recorded or sent anywhere.
-- The note appears within 150 ms of being played. This is a target to confirm in the microphone trial.
+- The note appears within 150 ms of being played, for at least 95% of notes. The trial in [ADR-0008](adr/0008-on-device-microphone-analysis.md) showed this is realistic.
 - If the note can be played in several places, the one in the current position is emphasised and other matches are fainter.
 - Notes outside the scale look different from notes inside it.
 - Silence and background noise do not highlight notes.

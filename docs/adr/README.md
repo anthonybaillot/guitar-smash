@@ -11,7 +11,7 @@ Each significant technical decision has its own numbered file.
 | [0005](0005-tonal-for-music-theory.md) | Tonal.js for music theory | Accepted |
 | [0006](0006-seven-modal-positions.md) | Seven modal positions, three notes per string | Accepted |
 | [0007](0007-state-in-url-and-local-storage.md) | Keep state in the URL and localStorage | Accepted |
-| [0008](0008-on-device-microphone-analysis.md) | Analyse microphone audio on the device | Proposed |
+| [0008](0008-on-device-microphone-analysis.md) | Analyse microphone audio on the device | Accepted |
 | [0009](0009-host-on-github-pages.md) | Host on GitHub Pages | Accepted |
 | [0010](0010-small-custom-service-worker.md) | Small custom service worker for offline use | Accepted |
 

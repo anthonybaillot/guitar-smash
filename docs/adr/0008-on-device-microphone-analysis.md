@@ -1,6 +1,6 @@
 # ADR-0008: Analyse microphone audio on the device
 
-- **Status:** Proposed (pending a trial with the learner's guitar and devices)
+- **Status:** Accepted after a trial on 2026-12-16
 - **Date:** 2026-12-15
 
 ## Context
@@ -9,7 +9,7 @@ Live highlighting needs low delay and must work without a backend. The learner p
 ## Decision
 Use the Web Audio API to process sound entirely in the browser, never recording or sending it. Ask the browser to turn off echo cancellation, noise suppression and automatic gain, which are designed for speech. Detect single notes with an established pitch algorithm (YIN or McLeod). For chords, compare the notes heard with the chords in the selected key.
 
-Before accepting this ADR, trial single-note detection on a phone and a computer, with the guitar played through an amp. Measure accuracy, delay and the effect of distortion.
+Before accepting this ADR, we trialled single-note detection on a phone and a computer, with the guitar played through an amp, to measure accuracy, delay and the effect of distortion.
 
 ## Alternatives considered
 - **Server-side analysis:** conflicts with ADR-0002 and adds delay and privacy concerns.
@@ -42,9 +42,17 @@ A separate microphone near an amp, in normal use. Each run was 36 notes: six ope
 - Runs 1 and 3 had only one correct note over 150 ms between them. Run 2 had seven.
 
 ### iPhone
-First attempt: the microphone turned on, but no sound reached the page. To be repeated after a change to how the microphone is connected.
+On the first attempt the microphone turned on, but no sound reached the page. It worked after two changes made together: creating the audio context after the microphone is on, and connecting the capture code through to a muted output. We do not know which one mattered, so keep both.
+
+One run of 12 notes in Safari, with a clean sound and the built-in microphone:
+
+- All 12 notes were right first time.
+- The typical delay was 67 ms. Two notes took longer than 150 ms: 302 ms and 485 ms.
+- The sound was much quieter than on the computer, at about -37 dB compared with -25 dB, but background noise was lower too.
+- Safari did not report its noise or gain processing, or its input latency.
 
 ### What this means
-- The 150 ms target in US-16 is realistic on a computer.
+- The 150 ms target in US-16 is realistic for most notes on both devices, but not yet for every note.
+- Measure background noise on each device rather than using a fixed level.
 - For release 4, improve octave errors and slow notes, using recordings of a real guitar.
 - A learner can easily play the right shape in the wrong place, so telling them which note was heard is valuable.

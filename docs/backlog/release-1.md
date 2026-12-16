@@ -26,7 +26,5 @@ Progress is tracked in the [checklist](../checklist.md). Full acceptance criteri
 | R1-18 | Learner review | US-01 to US-07 | The learner has used it in a real practice session, and feedback is added to the backlog | R1-17 |
 
 ## Notes
-- Publishing (R1-02) is deferred at the learner's request. Everything that does not need a real phone goes ahead without it.
 - Pentatonic and blues scales appear across the whole neck in this release. Their positions come in release 2.
-- The trial page is `mic-trial.html`. Remove it once the results are in ADR-0008, keeping the code in `src/lib/audio` for release 4.
 - The microphone trial is here because it is the biggest unknown. It does not hold up the rest of the release, but needs the learner and their guitar.

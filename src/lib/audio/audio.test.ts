@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { report, summarise, TARGETS, type Attempt } from '../../trial/trial';
 import { detectPitch, nearestNote } from './pitch';
 import { HOP, PluckListener, quietThreshold, type Pluck } from './pluck-listener';
 import { addNoise, distort, pluck } from './synthetic';
@@ -41,9 +40,10 @@ describe('pitch detection', () => {
 });
 
 describe('hearing plucks', () => {
-  const midis = TARGETS.map((t) => t.midi);
+  // Open strings, then notes from the E Aeolian position at fret 12.
+  const midis = [40, 45, 50, 55, 59, 64, 52, 59, 64, 67, 76, 79];
 
-  it.each(RATES)('names each trial note quickly at %i Hz, clean and distorted', (rate) => {
+  it.each(RATES)('names each note quickly at %i Hz, clean and distorted', (rate) => {
     for (const shape of [undefined, (s: Float32Array) => distort(s)]) {
       const { plucks } = play(midis, rate, shape);
       expect(plucks.map((p) => p.first?.midi)).toEqual(midis);
@@ -56,25 +56,5 @@ describe('hearing plucks', () => {
     const { plucks, listener } = play([60], 48000, knock);
     expect(plucks).toEqual([]);
     expect(listener.ignored).toBe(1);
-  });
-});
-
-describe('trial results', () => {
-  it('counts right, wrong and missed notes', () => {
-    const { plucks } = play([40, 52], 48000);
-    const [low, a] = TARGETS;
-    const attempts: Attempt[] = [
-      { target: low!, pluck: plucks[0]!, overheadMs: 5 },
-      { target: low!, pluck: plucks[1]!, overheadMs: 5 },
-      { target: a!, pluck: null, overheadMs: 0 },
-    ];
-    expect(summarise(attempts)).toMatchObject({ total: 3, right: 1, missed: 1 });
-    const text = report([
-      { device: 'PC', tone: 'clean', noise: 0.001, threshold: 0.003, quietNotes: 0, ignored: 0,
-        sampleRate: 48000, settings: { deviceId: 'secret-id' }, attempts },
-    ]);
-    expect(text).toContain('Right first time 1/3');
-    expect(text).toContain('  E2: E3/');
-    expect(text).not.toContain('secret-id');
   });
 });
