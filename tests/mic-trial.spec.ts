@@ -66,3 +66,14 @@ test('explains what to do when the microphone is blocked', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('blocked the microphone');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('says when the microphone gives only silence', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () =>
+      Promise.resolve(new AudioContext().createMediaStreamDestination().stream);
+  });
+  await page.goto('/mic-trial.html');
+  await page.getByRole('button', { name: 'Turn on microphone' }).click();
+  await expect(page.getByRole('alert')).toContainText('no sound is reaching the page');
+  await expect(page.getByRole('alert')).toContainText('context running');
+});

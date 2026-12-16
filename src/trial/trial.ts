@@ -15,12 +15,12 @@ export const TARGETS: Target[] = [
   target('G3', 'G string, open'),
   target('B3', 'B string, open'),
   target('E4', 'High E string, open'),
-  target('E3', 'Low E string, fret 12'),
-  target('B3', 'A string, fret 14'),
-  target('E4', 'D string, fret 14'),
-  target('G4', 'G string, fret 12'),
-  target('E5', 'B string, fret 17'),
-  target('G5', 'High E string, fret 15'),
+  target('E3', 'Low E string, fret 12 (double dot)'),
+  target('B3', 'A string, fret 14 (2 above the double dot)'),
+  target('E4', 'D string, fret 14 (2 above the double dot)'),
+  target('G4', 'G string, fret 12 (double dot)'),
+  target('E5', 'B string, fret 17 (5 above the double dot)'),
+  target('G5', 'High E string, fret 15 (3 above the double dot)'),
 ];
 
 export const noteName = (midi: number | null): string =>

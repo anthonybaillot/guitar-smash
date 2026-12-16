@@ -19,6 +19,7 @@
   let level = $state(0);
   let live = $state('-');
   let tooLoud = $state(false);
+  let silent = $state('');
   let hint = $state('');
   let feedback = $state('');
   let attempts = $state.raw<Attempt[]>([]);
@@ -55,10 +56,23 @@
       const overheadMs = transitMs + performance.now() - started;
       hint = { mute: 'Mute the strings', ready: 'Play now', hearing: 'Listening' }[listener.state];
       if (!pluck) return;
-      feedback = `Heard ${pretty(noteName(pluck.first?.midi ?? null))}`;
+      const heard = pluck.first?.midi ?? null;
+      feedback =
+        `Heard ${pretty(noteName(heard))}.` +
+        (heard === step.midi ? '' : ` Expected ${pretty(noteName(step.midi))}: check the fret.`);
       record({ target: step, pluck, overheadMs });
     }
   }
+
+  $effect(() => {
+    const current = mic;
+    silent = '';
+    if (!current) return;
+    const timer = setInterval(() => {
+      silent = current.hasSound() ? '' : current.diagnosis();
+    }, 1500);
+    return () => clearInterval(timer);
+  });
 
   function startPlaying() {
     const rate = mic!.sampleRate;
@@ -166,6 +180,13 @@
       <meter aria-label="Sound level" min="0" max="1" value={level}></meter>
       <button type="button" onclick={stop}>Turn off</button>
     </div>
+    {#if silent}
+      <div class="warning" role="alert">
+        The microphone is on, but no sound is reaching the page.
+        <button type="button" onclick={() => mic?.resume()}>Start sound</button>
+        <p>If that does not help, send these details: {silent}</p>
+      </div>
+    {/if}
     {#if tooLoud}
       <p class="warning">Too loud at times. Turn the amp down or move the microphone back.</p>
     {/if}
