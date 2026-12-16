@@ -21,6 +21,7 @@ const LABELS = ['names', 'intervals', 'none'] as const;
 const ROLES: readonly Role[] = ['root', 'third', 'fifth'];
 const PARAMS = ['key', 'scale', 'mode', 'keep', 'start', 'show', 'labels', 'highlight'];
 const STORAGE_KEY = 'guitar-smash:view';
+const HAND_KEY = 'guitar-smash:left-handed';
 
 export interface View {
   key: Key;
@@ -85,18 +86,24 @@ export function chooseView(linkQuery: string, savedQuery: string | null): View {
 }
 
 // Storage can be blocked or full. The app still works, it just will not remember.
-export function readSaved(): string | null {
+function read(key: string): string | null {
   try {
-    return localStorage.getItem(STORAGE_KEY);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 }
-
-export function save(query: string): void {
+function write(key: string, value: string): void {
   try {
-    localStorage.setItem(STORAGE_KEY, query);
+    localStorage.setItem(key, value);
   } catch {
     /* nothing to do */
   }
 }
+
+export const readSaved = () => read(STORAGE_KEY);
+export const save = (query: string) => write(STORAGE_KEY, query);
+
+// Belongs to the player, not the view, so it is kept out of links.
+export const readLeftHanded = () => read(HAND_KEY) === 'yes';
+export const saveLeftHanded = (on: boolean) => write(HAND_KEY, on ? 'yes' : 'no');

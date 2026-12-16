@@ -13,6 +13,10 @@ The [user stories](user-stories.md) turn this into testable requirements.
 | **Method** | Seven positions per key, one for each mode, located by its root on the low E string, usually with three notes per string |
 | **Goal** | Know the whole neck in a key, and hear how scales, chords and arpeggios relate |
 
+### Also in the house: a left-handed learner
+
+A family member is learning too, and plays left-handed. Both may use the same links on different devices, so left-handedness belongs to the device and not the link.
+
 ### How they think about the neck
 
 In G major / E minor, each position starts on a different note of the key:

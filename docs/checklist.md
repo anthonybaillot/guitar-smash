@@ -12,13 +12,13 @@ A release is complete when its learner review is ticked, and only the learner ti
 | Release | Completed | Total |
 |---|---|---|
 | Before development | 7 | 7 |
-| [Release 1: see a scale](backlog/release-1.md) | 18 | 19 |
-| [Release 2: connect the neck](backlog/release-2.md) | 0 | 12 |
+| [Release 1: see a scale](backlog/release-1.md) | 19 | 19 |
+| [Release 2: connect the neck](backlog/release-2.md) | 1 | 13 |
 | [Release 3: hear it](backlog/release-3.md) | 0 | 10 |
 | [Release 4: listen to me](backlog/release-4.md) | 1 | 10 |
 | [Release 5: practise and test](backlog/release-5.md) | 0 | 9 |
 | [Release 6: recognise chords (stretch)](backlog/release-6.md) | 0 | 7 |
-| [Later](backlog/later.md) | 0 | 5 |
+| [Later](backlog/later.md) | 0 | 4 |
 
 ## Before development
 
@@ -50,7 +50,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 - [x] **R1-14** Save the view and support shareable links (US-06)
 - [x] **R1-15** Make the app installable, offline and protected by a content security policy (US-06)
 - [x] **R1-16** Trial the microphone using a small test page (US-15, US-16)
-- [ ] **R1-17** Test the release (US-01 to US-07)
+- [x] **R1-17** Test the release (US-01 to US-07)
 - [x] **R1-19** Simplify the controls into one bar and two panels (US-05)
 - [x] **R1-18** Learner review (US-01 to US-07)
 
@@ -58,6 +58,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 
 [Backlog](backlog/release-2.md)
 
+- [x] **L-03** Add a left-handed view (US-21)
 - [ ] **R2-01** Generate the five pentatonic and blues positions (US-08)
 - [ ] **R2-02** Step through positions (US-08)
 - [ ] **R2-03** Show the neighbouring position (US-08)
@@ -68,8 +69,8 @@ A release is complete when its learner review is ticked, and only the learner ti
 - [ ] **R2-08** Add the arpeggio overlay (US-11)
 - [ ] **R2-09** Show the arpeggio's playing order (US-11)
 - [ ] **R2-10** Include the new settings in saved views and links (US-06)
-- [ ] **R2-11** Test the release (US-08, US-10, US-11)
-- [ ] **R2-12** Learner review (US-08, US-10, US-11)
+- [ ] **R2-11** Test the release (US-08, US-10, US-11, US-21)
+- [ ] **R2-12** Learner review (US-08, US-10, US-11, US-21)
 
 ## Release 3: hear it
 
@@ -133,6 +134,5 @@ A release is complete when its learner review is ticked, and only the learner ti
 
 - [ ] **L-01** Work out diagonal pentatonic patterns (US-09)
 - [ ] **L-02** Add the diagonal pentatonic view (US-09)
-- [ ] **L-03** Add a left-handed view (US-20)
 - [ ] **L-04** Add alternate tunings (US-20)
 - [ ] **L-05** Add a capo (US-20)

@@ -15,7 +15,15 @@
     type Mode,
     type Role,
   } from './lib/music/theory';
-  import { chooseView, readSaved, save, scaleOf, toQuery } from './lib/view';
+  import {
+    chooseView,
+    readLeftHanded,
+    readSaved,
+    save,
+    saveLeftHanded,
+    scaleOf,
+    toQuery,
+  } from './lib/view';
 
   const ROLES: { role: Role; label: string }[] = [
     { role: 'root', label: 'Root' },
@@ -26,6 +34,7 @@
   const view = $state(chooseView(location.search, readSaved()));
   let comparison = $state<{ text: string; changed: number[] } | null>(null);
 
+  let leftHanded = $state(readLeftHanded());
   let innerWidth = $state(0);
   let innerHeight = $state(0);
   let boardSpace = $state(0);
@@ -139,6 +148,7 @@
         labels={view.labels}
         highlights={view.highlights}
         {compact}
+        {leftHanded}
         changed={comparison?.changed ?? []}
         zoom={compact && usesPosition}
         maxHeight={boardSpace}
@@ -278,6 +288,18 @@
           onchoose={(v) => (view.show = v)}
         />
       {/if}
+      <Choice
+        legend="Guitar"
+        options={[
+          { value: 'right', label: 'Right-handed' },
+          { value: 'left', label: 'Left-handed' },
+        ]}
+        value={leftHanded ? 'left' : 'right'}
+        onchoose={(v) => {
+          leftHanded = v === 'left';
+          saveLeftHanded(leftHanded);
+        }}
+      />
       <fieldset>
         <legend>Share this view</legend>
         <div class="row">

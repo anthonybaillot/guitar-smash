@@ -28,7 +28,8 @@ Tasks for each release are in the [backlog](backlog/), and progress is in the
 | US-17 | Follow guided practice | 5 |
 | US-18 | Test my knowledge | 5 |
 | US-19 | See the chord I am playing | 6 (stretch) |
-| US-20 | Set up the board for my guitar | Later |
+| US-20 | Use other tunings and a capo | Later |
+| US-21 | Use a left-handed guitar | 2 |
 
 ## Release 1: see a scale
 
@@ -133,6 +134,13 @@ As a learner, I want an arpeggio overlay, so that I can play the notes of a chor
 - The overlay also works in the whole-neck view.
 - Arpeggio and chord-shape overlays are clearly distinguished, and only one is active at a time.
 
+### US-21 Use a left-handed guitar
+As a left-handed learner, I want the fretboard mirrored, so that it matches my guitar.
+
+- The nut is on the right and the low E string stays at the bottom. Text is not mirrored.
+- The choice is remembered on that device, and is not part of shared links. Opening a right-handed player's link keeps my left-handed view.
+- It works in every view, and the arrows still point the way the position will move.
+
 ## Release 3: hear it
 
 ### US-12 Hear notes and scales
@@ -219,8 +227,8 @@ As a learner, I want to see a pentatonic pattern that climbs diagonally, so that
 | B | 15, 17 | D, E |
 | High E | 15, 17, 19 | G, A, B |
 
-### US-20 Set up the board for my guitar
+### US-20 Use other tunings and a capo
 As a player with a different setup, I want to change the board, so that it matches my instrument.
 
-- Left-handed view, alternate tunings and a capo are supported.
+- Alternate tunings and a capo are supported.
 - All scales, chords and arpeggios remain correct after a change.

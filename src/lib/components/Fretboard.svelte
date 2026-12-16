@@ -13,15 +13,24 @@
     /** Show only the frets around the position, for small screens. */
     zoom: boolean;
     compact: boolean;
+    /** Mirror the neck, with the nut on the right. */
+    leftHanded: boolean;
     /** Shrink the board to fit this height, down to a readable minimum. */
     maxHeight: number;
   }
-  let { notes, title, labels, highlights, changed, zoom, compact, maxHeight }: Props = $props();
+  let { notes, title, labels, highlights, changed, zoom, compact, leftHanded, maxHeight }: Props = $props();
 
   const INLAYS = [3, 5, 7, 9, 15, 17, 19, 21];
   const TOUCH = 46;
 
   let width = $state(0);
+  let scroller = $state<HTMLElement>();
+
+  // When the whole neck has to scroll, begin at the nut.
+  $effect(() => {
+    if (scroller && boardWidth > width) scroller.scrollLeft = leftHanded ? boardWidth : 0;
+  });
+
   const pad = $derived(compact ? 8 : 12);
 
   const view = $derived.by(() => {
@@ -56,7 +65,12 @@
       .toSorted((a, b) => Number(a.inPosition) - Number(b.inPosition)),
   );
 
-  const x = (fret: number) => pad + (fret - view.from + 0.5) * column;
+  const x = (fret: number) => {
+    const place = fret - view.from + 0.5;
+    return pad + (leftHanded ? view.count - place : place) * column;
+  };
+  /** The fret wire is on the side nearest the bridge. */
+  const wire = (fret: number) => x(fret) + (leftHanded ? -column : column) / 2;
   const y = (string: number) => top + (5 - string) * row;
   const text = (n: BoardNote) =>
     labels === 'none' ? '' : pretty(labels === 'names' ? n.note.name : n.note.interval);
@@ -70,7 +84,7 @@
 <div class="board" bind:clientWidth={width}>
   <!-- Keyboard users need focus here to scroll the whole neck on a phone. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="scroller" role="region" aria-label="Fretboard" tabindex="0">
+  <div class="scroller" bind:this={scroller} role="region" aria-label="Fretboard" tabindex="0">
     {#if width}
       <svg width={boardWidth} {height} viewBox="0 0 {boardWidth} {height}" aria-hidden="true">
         {#each frets as fret (fret)}
@@ -82,7 +96,7 @@
           {/if}
           <rect
             class={fret === 0 ? 'nut' : 'fret'}
-            x={x(fret) + column / 2 - (fret === 0 ? 3 : 1)}
+            x={wire(fret) - (fret === 0 ? 3 : 1)}
             y={top - row / 2}
             width={fret === 0 ? 6 : 2}
             height={bottom - top + row / 2}

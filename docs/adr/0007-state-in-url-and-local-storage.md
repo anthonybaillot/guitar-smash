@@ -9,6 +9,8 @@ The learner should be able to resume a session and share a view, without a backe
 ## Decision
 Put what defines a view (key, mode, position, overlays) in the URL. Save the last view and personal preferences in localStorage. If both exist, the URL wins. Treat both as untrusted: validate values and fall back to defaults.
 
+Left-handedness is the exception: it is saved on the device but kept out of links, because it describes the player and not the view (added 2026-12-16).
+
 ## Alternatives considered
 - **localStorage only:** views could not be shared or bookmarked.
 - **URL only:** preferences would be lost when opening the app afresh.
