@@ -10,8 +10,9 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -19,20 +20,63 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Edge is already installed on GitHub's machines.
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run check
-        env:
-          ALL_BROWSERS: 1
+      - run: npm run lint
+      - run: npm run types
+      - run: npm run test
+      - run: npm run build
+      - name: Share the build with the browser tests
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
 
+  browsers:
+    needs: build
+    name: Test in ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # Let the others finish, to show whether a problem affects one browser or all of them.
+      fail-fast: false
+      matrix:
+        browser: [chromium, edge, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Install the browser
+        # Edge is already installed on GitHub's machines.
+        if: matrix.browser != 'edge'
+        # Downloads sometimes stall, so stop after three minutes and try once more.
+        run: |
+          for attempt in 1 2; do
+            timeout --kill-after=10s 3m npx playwright install --with-deps ${{ matrix.browser }} && exit 0
+            echo "::warning::Attempt $attempt to install ${{ matrix.browser }} failed or took too long"
+            sudo pkill -x apt-get || true
+          done
+          exit 1
+      - run: npx playwright test --project='${{ matrix.browser }} *'
+        env:
+          ALL_BROWSERS: 1
+
   publish:
-    needs: test
+    needs: [build, browsers]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write
