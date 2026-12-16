@@ -19,8 +19,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # Edge is already installed on GitHub's machines.
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run check
+        env:
+          ALL_BROWSERS: 1
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:

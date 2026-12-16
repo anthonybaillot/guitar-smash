@@ -75,7 +75,7 @@ As a learner, I want the app to work on my computer, tablet and phone, so that I
 - Other controls stay hidden until asked for, in one panel at a time. The board stays fully visible while a panel is open.
 - The whole board and the control bar are visible without scrolling, upright or sideways, on screens from 320x568 and 568x320 upwards.
 - No text on a button or menu is cut off.
-- On a phone in portrait, notes in the position view have a touch target of at least 44x44 px. Elsewhere, controls and notes are at least 24x24 px.
+- On a phone in portrait, from 360 px wide and with panels closed, notes in the position view have a touch target of at least 44x44 px. Elsewhere, controls and notes are at least 24x24 px.
 - Rotating the device keeps the current selection.
 - Every control works with a keyboard, and text meets WCAG 2.2 AA contrast.
 - It works in current versions of Safari, Chrome, Edge and Firefox.

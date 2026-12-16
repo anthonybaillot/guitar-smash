@@ -15,7 +15,7 @@ npm run check    # lint, types, unit tests, build and browser tests
 npm run build && npm run preview
 ```
 
-The browser tests need Chromium. Install it once with `npx playwright install --with-deps chromium`.
+The browser tests need Chromium. Install it once with `npx playwright install --with-deps chromium`. GitHub also runs them in Edge, Firefox and WebKit (Safari's engine) before publishing. To do the same locally, install those browsers and set `ALL_BROWSERS=1`.
 
 ## Documentation
 

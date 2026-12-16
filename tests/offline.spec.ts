@@ -21,7 +21,7 @@ let url: string;
 let edit: (path: string, body: string) => string;
 
 test.beforeEach(async () => {
-  test.skip(test.info().project.name !== 'desktop', 'Not affected by screen size');
+  test.skip(!test.info().project.name.endsWith('desktop'), 'Not affected by screen size');
   edit = (_, body) => body;
   server = createServer(async (request, response) => {
     const path = new URL(request.url!, 'http://localhost').pathname.replace(/^\/guitar-smash\//, '');
@@ -93,11 +93,12 @@ test('opens the saved copy when the site is failing', async ({ page }) => {
   await expect(title(page)).toHaveText('E Aeolian');
 });
 
-test('can be installed', async ({ page, request }) => {
+test('can be installed', async ({ page, request, browserName }) => {
   await page.goto(url);
   const manifest = await (await request.get(`${url}manifest.webmanifest`)).json();
   expect(new URL(manifest.start_url, url).href).toBe(url);
   for (const { src } of manifest.icons) expect((await request.get(url + src)).ok()).toBe(true);
+  if (browserName !== 'chromium') return; // only Chromium can report on this
   const session = await page.context().newCDPSession(page);
   const { installabilityErrors } = await session.send('Page.getInstallabilityErrors');
   expect(installabilityErrors.filter((e) => e.errorId !== 'in-incognito')).toEqual([]);
@@ -118,5 +119,5 @@ test('follows its security policy, which blocks injected scripts', async ({ page
     return 'injected' in window;
   });
   expect(ran).toBe(false);
-  await expect.poll(() => problems.join()).toContain('Content Security Policy');
+  await expect.poll(() => problems.join()).toMatch(/Content.Security.Policy/);
 });

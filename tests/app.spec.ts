@@ -131,7 +131,7 @@ for (const [width, height] of [
   [1280, 720],
 ] as const)
   test(`keeps the board in view, with no text cut off, at ${width}x${height}`, async ({ page }, info) => {
-    test.skip(info.project.name !== 'phone', 'Sets its own screen sizes');
+    test.skip(!info.project.name.endsWith('phone'), 'Sets its own screen sizes');
     await page.setViewportSize({ width, height });
     await choose(page, 'Key', 'F#');
     await pressScale(page, /Mixolydian/);

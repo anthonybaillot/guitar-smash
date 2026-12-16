@@ -16,8 +16,21 @@ test('reopens where the learner left off', async ({ page }) => {
   await expect(inPanel(page, '3rd')).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('opens the same view from a copied link', async ({ page, browser, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('opens the same view from a copied link', async ({ page, browser, context, browserName }) => {
+  if (browserName === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  } else {
+    // Other browsers do not let tests read the clipboard, so keep a copy of what is written.
+    await page.addInitScript(() => {
+      let copied = '';
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (text: string) => void (copied = text),
+          readText: async () => copied,
+        },
+      });
+    });
+  }
   await page.goto('/');
   await choose(page, 'Key', 'F#');
   await pressScale(page, /Phrygian/);
