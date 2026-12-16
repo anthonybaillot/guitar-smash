@@ -27,6 +27,8 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+const isApp = ({ url }) => /\/(index\.html)?$/.test(new URL(url).pathname);
+
 /** The newest page when online. The saved one when offline, or when the network is slow or failing. */
 async function page(request) {
   const saved = await caches.open(CACHE).then((cache) => cache.match(PAGE));
@@ -41,7 +43,7 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   event.respondWith(
-    request.mode === 'navigate'
+    request.mode === 'navigate' && isApp(request)
       ? page(request)
       : caches
           .open(CACHE)
