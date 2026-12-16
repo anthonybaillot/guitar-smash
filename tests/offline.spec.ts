@@ -4,6 +4,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { pressScale, title } from './helpers';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html',
@@ -53,15 +54,15 @@ const ready = (page: Page) =>
 test('opens offline after one visit, keeping the view and fonts', async ({ page }) => {
   await page.goto(url);
   await ready(page);
-  await page.getByRole('button', { name: /Dorian/ }).click();
+  await pressScale(page, /Dorian/);
   await stop();
   await page.goto('about:blank');
   await page.goto(url);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('A Dorian');
+  await expect(title(page)).toHaveText('A Dorian');
   await expect(page.locator('[data-note]')).toHaveCount(18);
   expect(await page.evaluate(() => document.fonts.load('800 16px Figtree').then((f) => f.length))).toBe(1);
   await page.goto(`${url}?key=C&mode=Ionian`);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('C Ionian');
+  await expect(title(page)).toHaveText('C Ionian');
 });
 
 test('shows a new version on the next visit, then keeps it for offline use', async ({ page }) => {
@@ -89,7 +90,7 @@ test('opens the saved copy when the site is failing', async ({ page }) => {
   server.removeAllListeners('request');
   server.on('request', (_, response) => response.writeHead(503).end('Broken'));
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('E Aeolian');
+  await expect(title(page)).toHaveText('E Aeolian');
 });
 
 test('can be installed', async ({ page, request }) => {
@@ -107,7 +108,7 @@ test('follows its security policy, which blocks injected scripts', async ({ page
   page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
   await page.goto(url);
   await ready(page);
-  await page.getByRole('button', { name: /Locrian/ }).click();
+  await pressScale(page, /Locrian/);
   expect(problems).toEqual([]);
 
   const ran = await page.evaluate(() => {

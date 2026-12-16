@@ -28,8 +28,7 @@
 
   let innerWidth = $state(0);
   let innerHeight = $state(0);
-  let headerHeight = $state(0);
-  let modeStrip = $state<HTMLElement>();
+  let boardSpace = $state(0);
 
   const modal = $derived(view.scale === 'modes');
   const scale = $derived(scaleOf(view));
@@ -39,9 +38,8 @@
     const all = boardNotes(scale, usesPosition ? positionFrom(scale, start) : null);
     return view.show === 'only' ? all.filter((n) => n.inPosition) : all;
   });
-  // A phone on its side. Keep in step with the last media query in app.css.
-  const landscape = $derived(innerHeight <= 500 && innerWidth >= 500);
-  const compact = $derived(innerWidth < 600 || landscape);
+  // Phones, either way up. Keep in step with the media queries in app.css.
+  const compact = $derived(innerWidth < 600 || innerHeight <= 500);
   const title = $derived(pretty(scale.root.name) + scale.name.slice(scale.root.name.length));
 
   const fretName = (fret: number) => (fret ? `Fret ${fret}` : 'Open');
@@ -67,6 +65,19 @@
     view.start = null;
   }
 
+  function stepMode(by: 1 | -1) {
+    chooseMode(MODES[(MODES.indexOf(view.mode) + by + MODES.length) % MODES.length]!);
+  }
+
+  type Panel = 'scale' | 'view';
+  let panel = $state<Panel | null>(null);
+  const toggles = $state<Partial<Record<Panel, HTMLElement>>>({});
+  const toggle = (name: Panel) => (panel = panel === name ? null : name);
+  function closePanel() {
+    if (panel) toggles[panel]?.focus();
+    panel = null;
+  }
+
   function reset() {
     comparison = null;
     view.start = null;
@@ -77,7 +88,11 @@
   let touched = false;
   $effect(() => {
     const query = toQuery(view);
-    history.replaceState(null, '', `?${query}`);
+    try {
+      history.replaceState(null, '', `?${query}`);
+    } catch {
+      // Safari refuses after too many quick changes. Copy link still works.
+    }
     touched ||= query !== opened;
     if (touched) save(query);
   });
@@ -96,154 +111,186 @@
     void link; // a message about an older view would be misleading
     shared = null;
   });
-
-  // Keep the chosen mode in sight on small screens, including after the header changes height.
-  $effect(() => {
-    const button = modeStrip?.children[MODES.indexOf(view.mode)] as HTMLElement | undefined;
-    if (!modeStrip || !button || !innerWidth || !headerHeight) return;
-    const strip = modeStrip.getBoundingClientRect();
-    const chosen = button.getBoundingClientRect();
-    modeStrip.scrollBy(
-      chosen.left - strip.left - (strip.width - chosen.width) / 2,
-      chosen.top - strip.top - (strip.height - chosen.height) / 2,
-    );
-  });
 </script>
 
-<svelte:window bind:innerWidth bind:innerHeight />
+<svelte:window
+  bind:innerWidth
+  bind:innerHeight
+  onkeydown={(e) => {
+    if (e.key === 'Escape' && panel) closePanel();
+  }}
+/>
 
-<header bind:offsetHeight={headerHeight}>
-  <div class="logo">Guitar Smash</div>
-  <div class="title">
-    <h1>{title}</h1>
-    <p aria-live="polite">
-      <span class="context">
-        {keyLabel(view.key)}.
-        {#if usesPosition}Starts on the low E string, {start ? `fret ${start}` : 'open'}.{/if}
-      </span>
-      {#if comparison}<span class="comparison">{comparison.text}</span>{/if}
-    </p>
-  </div>
-  <div class="pickers">
-    <label>
-      Key
-      <select bind:value={view.key} onchange={reset}>
-        {#each KEYS as k (k)}<option value={k}>{keyLabel(k)}</option>{/each}
-      </select>
-    </label>
-    <label>
-      Scale
-      <select bind:value={view.scale} onchange={reset}>
-        <option value="modes">Full scale (modes)</option>
-        {#each OTHER_SCALES as type (type)}
-          <option value={type}>{type[0]!.toUpperCase() + type.slice(1)}</option>
-        {/each}
-      </select>
-    </label>
-  </div>
-</header>
+{#snippet chevron(direction: 'left' | 'right' | 'up' | 'down')}
+  <svg class="chevron {direction}" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+    <path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+{/snippet}
 
-<main>
-  <div class="stage" class:modal>
-  {#if modal}
-    <div class="modes" role="group" aria-label="Mode" bind:this={modeStrip}>
-      {#each MODES as m (m)}
-        {@const parent = view.keep === 'root' ? keyForRoot(scale.root.chroma, m) : view.key}
-        {@const option = modeOfKey(parent, m)}
-        <button type="button" aria-pressed={m === view.mode} onclick={() => chooseMode(m)}>
-          {m}
-          <span>
-            {view.keep === 'root'
-              ? `${pretty(parent)} major`
-              : `${pretty(option.root.name)}, fret ${defaultStartFret(option)}`}
-          </span>
-        </button>
-      {/each}
-    </div>
-  {/if}
+<div class="app" class:open={panel}>
+  <header><div class="logo">Guitar Smash</div></header>
 
-  <Fretboard
-    {notes}
-    {title}
-    labels={view.labels}
-    highlights={view.highlights}
-    {compact}
-    changed={comparison?.changed ?? []}
-    zoom={compact && usesPosition}
-    maxHeight={landscape ? innerHeight - headerHeight - 8 : null}
-  />
-  </div>
-
-  <div class="controls">
-    <fieldset>
-      <legend>Highlight</legend>
-      <div class="row">
-        {#each ROLES as { role, label } (role)}
-          <button
-            type="button"
-            aria-pressed={view.highlights[role]}
-            onclick={() => (view.highlights[role] = !view.highlights[role])}
-          >
-            <svg width="22" height="22" aria-hidden="true"><NoteShape {role} x={11} y={11} r={9} /></svg>
-            {label}
-          </button>
-        {/each}
-      </div>
-    </fieldset>
-    <Choice
-      legend="Labels"
-      options={[
-        { value: 'names', label: 'Notes' },
-        { value: 'intervals', label: 'Intervals' },
-        { value: 'none', label: 'None' },
-      ]}
-      value={view.labels}
-      onchoose={(v) => (view.labels = v)}
-    />
-    {#if modal}
-      <Choice
-        legend="Show"
-        options={[
-          { value: 'faded', label: 'Position in key' },
-          { value: 'only', label: 'Position only' },
-          { value: 'whole', label: 'Whole neck' },
-        ]}
-        value={view.show}
-        onchoose={(v) => (view.show = v)}
+  <main>
+    <p class="message" aria-live="polite">{comparison?.text ?? ''}</p>
+    <div class="slot" bind:clientHeight={boardSpace}>
+      <Fretboard
+        {notes}
+        {title}
+        labels={view.labels}
+        highlights={view.highlights}
+        {compact}
+        changed={comparison?.changed ?? []}
+        zoom={compact && usesPosition}
+        maxHeight={boardSpace}
       />
-      {#if usesPosition}
+    </div>
+  </main>
+
+  <nav class="bar" aria-label="Controls">
+    {#if modal}
+      <button type="button" class="step" aria-label="Previous mode" onclick={() => stepMode(-1)}>
+        {@render chevron('left')}
+      </button>
+    {/if}
+    <h1>
+      <button
+        type="button"
+        bind:this={toggles.scale}
+        aria-expanded={panel === 'scale'}
+        aria-controls="panel"
+        onclick={() => toggle('scale')}
+      >
+        <span class="current">
+          <span class="name">{title}</span>
+          <span class="detail">
+            Key of {pretty(view.key)}{usesPosition ? ` · ${start ? `fret ${start}` : 'open'}` : ''}
+          </span>
+        </span>
+        {@render chevron(panel === 'scale' ? 'down' : 'up')}
+      </button>
+    </h1>
+    {#if modal}
+      <button type="button" class="step" aria-label="Next mode" onclick={() => stepMode(1)}>
+        {@render chevron('right')}
+      </button>
+    {/if}
+    <button
+      type="button"
+      bind:this={toggles.view}
+      aria-expanded={panel === 'view'}
+      aria-controls="panel"
+      onclick={() => toggle('view')}
+    >
+      View {@render chevron(panel === 'view' ? 'down' : 'up')}
+    </button>
+  </nav>
+
+  <section id="panel" class="panel" aria-label={panel === 'view' ? 'View options' : 'Key and mode'} hidden={!panel}>
+    {#if panel === 'scale'}
+      <div class="pickers">
+        <label>
+          Key
+          <select bind:value={view.key} onchange={reset}>
+            {#each KEYS as k (k)}<option value={k}>{keyLabel(k)}</option>{/each}
+          </select>
+        </label>
+        <label>
+          Scale
+          <select bind:value={view.scale} onchange={reset}>
+            <option value="modes">Full scale (modes)</option>
+            {#each OTHER_SCALES as type (type)}
+              <option value={type}>{type[0]!.toUpperCase() + type.slice(1)}</option>
+            {/each}
+          </select>
+        </label>
+      </div>
+      {#if modal}
+        <div class="modes" role="group" aria-label="Mode">
+          {#each MODES as m (m)}
+            {@const parent = view.keep === 'root' ? keyForRoot(scale.root.chroma, m) : view.key}
+            {@const option = modeOfKey(parent, m)}
+            <button type="button" aria-pressed={m === view.mode} onclick={() => chooseMode(m)}>
+              {m}
+              <span>
+                {view.keep === 'root'
+                  ? `Key of ${pretty(parent)}`
+                  : `${pretty(option.root.name)}, fret ${defaultStartFret(option)}`}
+              </span>
+            </button>
+          {/each}
+        </div>
         <Choice
-          legend="Place on neck"
-          options={startFrets(scale).map((value) => ({ value, label: fretName(value) }))}
-          value={start}
-          onchoose={(v) => (view.start = v)}
+          legend="When changing mode"
+          options={[
+            { value: 'key', label: 'Keep the key' },
+            { value: 'root', label: `Keep ${pretty(scale.root.name)} as root` },
+          ]}
+          value={view.keep}
+          onchoose={(v) => {
+            view.keep = v;
+            comparison = null;
+          }}
+        />
+        {#if usesPosition}
+          <Choice
+            legend="Place on neck"
+            options={startFrets(scale).map((value) => ({ value, label: fretName(value) }))}
+            value={start}
+            onchoose={(v) => (view.start = v)}
+          />
+        {/if}
+      {/if}
+    {:else if panel === 'view'}
+      <fieldset>
+        <legend>Highlight</legend>
+        <div class="row">
+          {#each ROLES as { role, label } (role)}
+            <button
+              type="button"
+              aria-pressed={view.highlights[role]}
+              onclick={() => (view.highlights[role] = !view.highlights[role])}
+            >
+              <svg width="22" height="22" aria-hidden="true"><NoteShape {role} x={11} y={11} r={9} /></svg>
+              {label}
+            </button>
+          {/each}
+        </div>
+      </fieldset>
+      <Choice
+        legend="Labels"
+        options={[
+          { value: 'names', label: 'Notes' },
+          { value: 'intervals', label: 'Intervals' },
+          { value: 'none', label: 'None' },
+        ]}
+        value={view.labels}
+        onchoose={(v) => (view.labels = v)}
+      />
+      {#if modal}
+        <Choice
+          legend="Show"
+          options={[
+            { value: 'faded', label: 'Position in key' },
+            { value: 'only', label: 'Position only' },
+            { value: 'whole', label: 'Whole neck' },
+          ]}
+          value={view.show}
+          onchoose={(v) => (view.show = v)}
         />
       {/if}
-      <Choice
-        legend="When changing mode"
-        options={[
-          { value: 'key', label: 'Keep the key' },
-          { value: 'root', label: `Keep ${pretty(scale.root.name)} as root` },
-        ]}
-        value={view.keep}
-        onchoose={(v) => {
-          view.keep = v;
-          comparison = null;
-        }}
-      />
+      <fieldset>
+        <legend>Share this view</legend>
+        <div class="row">
+          <button type="button" onclick={copyLink}>Copy link</button>
+          <span class="shared" role="status">{shared === 'copied' ? 'Link copied' : ''}</span>
+          {#if shared === 'manual'}
+            <label class="manual">
+              Copy this link
+              <input type="text" readonly value={link} onfocus={(e) => e.currentTarget.select()} />
+            </label>
+          {/if}
+        </div>
+      </fieldset>
     {/if}
-    <fieldset>
-      <legend>Share this view</legend>
-      <div class="row">
-        <button type="button" onclick={copyLink}>Copy link</button>
-        <span class="shared" role="status">{shared === 'copied' ? 'Link copied' : ''}</span>
-        {#if shared === 'manual'}
-          <label class="manual">
-            Copy this link
-            <input type="text" readonly value={link} onfocus={(e) => e.currentTarget.select()} />
-          </label>
-        {/if}
-      </div>
-    </fieldset>
-  </div>
-</main>
+  </section>
+</div>

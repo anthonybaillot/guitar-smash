@@ -50,9 +50,10 @@ then connect the two.
 
 1. **Playing comes first.** Both hands are usually on the guitar. Keep taps few and the board readable at arm's length.
 2. **Root first.** The root must always be the easiest note to find.
-3. **One idea at a time.** Overlays can be turned off, and emphasis comes from fading what is not relevant.
-4. **Never rely on colour alone.** Back it up with shape or a label.
-5. **Be honest about listening.** If the app is unsure what it heard, it says so rather than guessing.
+3. **The fretboard is the centrepiece.** Like a remote control, keep the controls used while playing at the learner's fingertips, and reveal the rest only when asked.
+4. **One idea at a time.** Overlays can be turned off, and emphasis comes from fading what is not relevant.
+5. **Never rely on colour alone.** Back it up with shape or a label.
+6. **Be honest about listening.** If the app is unsure what it heard, it says so rather than guessing.
 
 ## Assumptions to check
 

@@ -12,7 +12,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 | Release | Completed | Total |
 |---|---|---|
 | Before development | 7 | 7 |
-| [Release 1: see a scale](backlog/release-1.md) | 16 | 18 |
+| [Release 1: see a scale](backlog/release-1.md) | 16 | 19 |
 | [Release 2: connect the neck](backlog/release-2.md) | 0 | 12 |
 | [Release 3: hear it](backlog/release-3.md) | 0 | 10 |
 | [Release 4: listen to me](backlog/release-4.md) | 1 | 10 |
@@ -51,6 +51,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 - [x] **R1-15** Make the app installable, offline and protected by a content security policy (US-06)
 - [x] **R1-16** Trial the microphone using a small test page (US-15, US-16)
 - [ ] **R1-17** Test the release (US-01 to US-07)
+- [ ] **R1-19** Simplify the controls into one bar and two panels (US-05)
 - [ ] **R1-18** Learner review (US-01 to US-07)
 
 ## Release 2: connect the neck

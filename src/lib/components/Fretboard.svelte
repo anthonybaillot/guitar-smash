@@ -14,7 +14,7 @@
     zoom: boolean;
     compact: boolean;
     /** Shrink the board to fit this height, down to a readable minimum. */
-    maxHeight: number | null;
+    maxHeight: number;
   }
   let { notes, title, labels, highlights, changed, zoom, compact, maxHeight }: Props = $props();
 
@@ -38,12 +38,12 @@
   const column = $derived(Math.max(compact ? (zoom ? 0 : TOUCH) : 24, (width - 2 * pad) / view.count));
   const LABELS = 30;
   const ROWS = 6.24; // six strings plus the margins above and below them
+  // Fill the space available, without stretching the neck or squashing the notes.
   const row = $derived.by(() => {
-    if (!compact) return Math.min(62, Math.max(40, column * 0.86));
-    if (maxHeight === null) return TOUCH;
-    return Math.min(TOUCH, Math.max(34, (maxHeight - LABELS) / ROWS));
+    const widest = Math.min(80, Math.max(44, column * (compact ? 1.15 : 1.05)));
+    return Math.max(30, Math.min(widest, (maxHeight - LABELS) / ROWS));
   });
-  const radius = $derived(Math.min(column * 0.43, row * 0.43, 25));
+  const radius = $derived(Math.min(column * 0.43, row * 0.43, 30));
   const top = $derived(row * 0.62);
   const bottom = $derived(top + row * 5.5);
   const boardWidth = $derived(column * view.count + 2 * pad);
@@ -139,7 +139,7 @@
 
 <style>
   .board {
-    margin-inline: calc(-1 * min(1vw, 12px));
+    width: 100%;
   }
   .scroller {
     position: relative;

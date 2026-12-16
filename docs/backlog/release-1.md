@@ -23,6 +23,7 @@ Progress is tracked in the [checklist](../checklist.md). Full acceptance criteri
 | R1-15 | Make the app installable, offline and protected by a content security policy | US-06 | It opens without a connection after one visit, and updates do not leave users on an old version | R1-01 |
 | R1-16 | Trial the microphone using a small test page | US-15, US-16 | Accuracy and delay are measured on the learner's phone and computer through an amp, and added to [ADR-0008](../adr/0008-on-device-microphone-analysis.md) | R1-01; phone half needs R1-02 |
 | R1-17 | Test the release | US-01 to US-07 | All acceptance criteria pass in Safari, Chrome, Edge and Firefox | R1-01 to R1-15, including offline use and links on a real phone |
+| R1-19 | Simplify the controls into one bar and two panels, after learner feedback | US-05 | The learner confirms on their iPhone that the new layout is clearer | R1-12 |
 | R1-18 | Learner review | US-01 to US-07 | The learner has used it in a real practice session, and feedback is added to the backlog | R1-17 |
 
 ## Notes

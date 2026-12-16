@@ -71,7 +71,10 @@ As a learner, I want the app to work on my computer, tablet and phone, so that I
 
 - At 1920x1080 and 1024x768, the whole neck is visible without horizontal scrolling.
 - On a phone 360 px wide in portrait, a complete position is visible without scrolling. Three-note-per-string positions span up to seven frets.
-- On a phone on its side, the whole board and the chosen mode are visible together without scrolling, down to 568x320.
+- The fretboard is the main thing on screen. One control bar, always in the same place, holds the controls used while playing: previous mode, next mode, the current choice and view options.
+- Other controls stay hidden until asked for, in one panel at a time. The board stays fully visible while a panel is open.
+- The whole board and the control bar are visible without scrolling, upright or sideways, on screens from 320x568 and 568x320 upwards.
+- No text on a button or menu is cut off.
 - On a phone in portrait, notes in the position view have a touch target of at least 44x44 px. Elsewhere, controls and notes are at least 24x24 px.
 - Rotating the device keeps the current selection.
 - Every control works with a keyboard, and text meets WCAG 2.2 AA contrast.
