@@ -112,7 +112,7 @@ As a learner, I want to see which chords belong to a key, so that I can connect 
 - Given G major / E minor, the app lists G, Am, Bm, C, D, Em and F#dim.
 - Selecting a chord emphasises its notes and fades the rest of the scale.
 - I can see at least one playable shape, with no more than one note per string.
-- Clearing the chord restores the previous view.
+- "No chord" is the first choice in the list. It is selected until I pick a chord, and choosing it again restores the previous view.
 
 ### US-11 See arpeggios
 As a learner, I want an arpeggio overlay, so that I can play the notes of a chord within the scale I am learning.

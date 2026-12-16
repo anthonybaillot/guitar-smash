@@ -355,12 +355,21 @@
       {/if}
     {:else if panel === 'chords'}
       <div class="modes chords" role="group" aria-label="Chord">
+        <button
+          type="button"
+          aria-pressed={!chord}
+          onclick={() => {
+            view.chord = null;
+            view.shape = null;
+          }}
+        >
+          No chord
+        </button>
         {#each chords as c, i (c.name)}
           <button type="button" aria-pressed={view.chord === i} onclick={() => chooseChord(i)}>
             {pretty(c.name)}
           </button>
         {/each}
-        <button type="button" disabled={!chord} onclick={() => (view.chord = null)}>Clear</button>
       </div>
       <Choice
         legend="Play as"

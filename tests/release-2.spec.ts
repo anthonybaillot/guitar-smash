@@ -71,7 +71,7 @@ test('lists the chords in the key, and highlights one', async ({ page }) => {
   await pressChords(page, 'Em');
   await expect(page.locator('[data-note]:not([data-note="E"], [data-note="G"], [data-note="B"])')).toHaveCount(0);
   await expect(page.locator('circle.faded').first()).toBeVisible();
-  await pressChords(page, 'Clear');
+  await pressChords(page, 'No chord');
   await expect(page.locator('[data-note]')).toHaveCount(18);
 });
 
