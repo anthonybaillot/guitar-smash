@@ -14,6 +14,7 @@ Each significant technical decision has its own numbered file.
 | [0008](0008-on-device-microphone-analysis.md) | Analyse microphone audio on the device | Accepted |
 | [0009](0009-host-on-github-pages.md) | Host on GitHub Pages | Accepted |
 | [0010](0010-small-custom-service-worker.md) | Small custom service worker for offline use | Accepted |
+| [0011](0011-chord-shapes-from-templates.md) | Chord shapes from standard templates | Accepted |
 
 ## Adding a record
 

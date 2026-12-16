@@ -40,12 +40,15 @@ test('opens on E Aeolian at fret 12 with the panels closed', async ({ page }) =>
 });
 
 test('steps through the modes from the control bar', async ({ page }) => {
-  await page.getByRole('button', { name: 'Next mode' }).click();
+  await page.getByRole('button', { name: 'Next position' }).click();
   await expect(title(page)).toHaveText('F♯ Locrian');
-  await page.getByRole('button', { name: 'Next mode' }).click();
+  await page.getByRole('button', { name: 'Next position' }).click();
   await expect(title(page)).toHaveText('G Ionian');
-  await page.getByRole('button', { name: 'Previous mode' }).click();
+  await page.getByRole('button', { name: 'Previous position' }).click();
   await expect(title(page)).toHaveText('F♯ Locrian');
+  await pressScale(page, /as root/);
+  await page.getByRole('button', { name: 'Next mode' }).click();
+  await expect(title(page)).toHaveText('F♯ Ionian');
 });
 
 test('opens one panel at a time, and closes it with Escape', async ({ page }) => {
@@ -93,11 +96,11 @@ test('toggles highlights and labels', async ({ page }) => {
 });
 
 test('shows pentatonic scales across the neck', async ({ page }) => {
+  await pressView(page, 'Whole neck');
   await choose(page, 'Scale', 'minor pentatonic');
   await expect(title(page)).toHaveText('E minor pentatonic');
   await expect(page.locator('[data-note="C"], [data-note="F#"]')).toHaveCount(0);
   await expect(page.locator('[data-note="E"]').first()).toBeAttached();
-  await expect(page.getByRole('button', { name: 'Next mode' })).toHaveCount(0);
 });
 
 test('shows the whole position in every mode', async ({ page }) => {
@@ -137,11 +140,12 @@ for (const [width, height] of [
     await pressScale(page, /Mixolydian/);
     await pressScale(page, /as root/);
     await pressScale(page, /Phrygian/); // gives a long message about what changed
-    for (const panel of ['scale', 'view', null] as const) {
+    const check = async (panel: 'scale' | 'chords' | 'view' | null, notes: number) => {
       if (panel) await open(page, panel);
       else await page.keyboard.press('Escape');
       await expect(board(page)).toBeInViewport({ ratio: 0.99 });
-      await expect(page.locator('[data-note]')).toHaveCount(18);
+      await expect(page.locator('[data-note]')).toHaveCount(notes);
+      expect(await board(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
       for (const button of await page.locator('.bar button').all())
         await expect(button).toBeInViewport({ ratio: 0.99 });
       expect(await cutOff(page)).toEqual([]);
@@ -152,7 +156,19 @@ for (const [width, height] of [
         expect(
           panelBox.y >= boardBox.y + boardBox.height || panelBox.x >= boardBox.x + boardBox.width,
         ).toBe(true);
-    }
+    };
+    for (const panel of ['scale', 'chords', 'view', null] as const) await check(panel, 18);
+    // The fullest case: two positions, a long chord name and two messages.
+    await pressView(page, 'Next position too');
+    await check('view', 18);
+    await open(page, 'chords');
+    await inPanel(page, 'Four (7ths)').click();
+    await inPanel(page, /m7♭5/).click();
+    const tones = await page.locator('[data-note]').count();
+    for (const panel of ['chords', null] as const) await check(panel, tones);
+    await open(page, 'chords');
+    await inPanel(page, 'Chord shape').click();
+    await check('chords', await page.locator('[data-note]').count());
   });
 
 test('works with a keyboard', async ({ page }) => {

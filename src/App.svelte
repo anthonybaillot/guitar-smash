@@ -2,8 +2,20 @@
   import Choice from './lib/components/Choice.svelte';
   import Fretboard from './lib/components/Fretboard.svelte';
   import NoteShape from './lib/components/NoteShape.svelte';
-  import { boardNotes } from './lib/music/guitar';
-  import { defaultStartFret, positionFrom, startFrets } from './lib/music/positions';
+  import {
+    chordOf,
+    nameSpot,
+    neighbourOf,
+    notesToDraw,
+    shapeOf,
+    startOf,
+    startsFor,
+    stepSpot,
+    usualStart,
+  } from './lib/board';
+  import { chordsInKey, shapesFor } from './lib/music/chords';
+  import { STRING_NAMES } from './lib/music/guitar';
+  import { defaultStartFret, mainNotes } from './lib/music/positions';
   import {
     KEYS,
     keyForRoot,
@@ -13,7 +25,6 @@
     OTHER_SCALES,
     pretty,
     type Mode,
-    type Role,
   } from './lib/music/theory';
   import {
     chooseView,
@@ -23,9 +34,10 @@
     saveLeftHanded,
     scaleOf,
     toQuery,
+    type ScaleRole,
   } from './lib/view';
 
-  const ROLES: { role: Role; label: string }[] = [
+  const ROLES: { role: ScaleRole; label: string }[] = [
     { role: 'root', label: 'Root' },
     { role: 'third', label: '3rd' },
     { role: 'fifth', label: '5th' },
@@ -41,15 +53,29 @@
 
   const modal = $derived(view.scale === 'modes');
   const scale = $derived(scaleOf(view));
-  const start = $derived(view.start ?? defaultStartFret(scale));
-  const usesPosition = $derived(modal && view.show !== 'whole');
-  const notes = $derived.by(() => {
-    const all = boardNotes(scale, usesPosition ? positionFrom(scale, start) : null);
-    return view.show === 'only' ? all.filter((n) => n.inPosition) : all;
-  });
+  const start = $derived(startOf(view));
+  const usesPosition = $derived(view.show !== 'whole');
+  const notes = $derived(notesToDraw(view));
+  const chords = $derived(chordsInKey(view.key, view.sevenths));
+  const chord = $derived(chordOf(view));
+  const shape = $derived(shapeOf(view));
+  const boxNotes = $derived(mainNotes(scale));
   // Phones, either way up. Keep in step with the media queries in app.css.
   const compact = $derived(innerWidth < 600 || innerHeight <= 500);
   const title = $derived(pretty(scale.root.name) + scale.name.slice(scale.root.name.length));
+
+  const chordName = $derived(chord && pretty(chord.name));
+  const messages = $derived.by(() => {
+    const all: string[] = [];
+    if (chord && shape) all.push(`${chordName} chord: play the notes together.`);
+    else if (chord)
+      all.push(`${chordName} arpeggio: ${chord.notes.map((n) => pretty(n.name)).join(', ')}.`);
+    if (view.show === 'both' && !shape) {
+      const next = neighbourOf(view);
+      all.push(`Outlined: ${nameSpot(view, next)}, ${fretName(next.start).toLowerCase()}. Ringed: in both.`);
+    }
+    return all.join(' ');
+  });
 
   const fretName = (fret: number) => (fret ? `Fret ${fret}` : 'Open');
 
@@ -69,16 +95,53 @@
         changed: moved.map(({ note }) => note.chroma),
       };
     }
+    if (chord && nextKey !== view.key) {
+      // Keep a chord on the same root if the new key has one, such as Em becoming E.
+      const root = chord.notes[0]!.chroma;
+      const same = chordsInKey(nextKey, false).findIndex((c) => c.notes[0]!.chroma === root);
+      view.chord = same < 0 ? null : same;
+    }
     view.key = nextKey;
     view.mode = next;
     view.start = null;
+    view.shape = null;
   }
 
-  function stepMode(by: 1 | -1) {
-    chooseMode(MODES[(MODES.indexOf(view.mode) + by + MODES.length) % MODES.length]!);
+  // Keeping the root means comparing modes in one place. Otherwise, move along the neck.
+  const comparing = $derived(modal && view.keep === 'root');
+  function step(by: 1 | -1) {
+    if (comparing) {
+      chooseMode(MODES[(MODES.indexOf(view.mode) + by + MODES.length) % MODES.length]!);
+      return;
+    }
+    const spot = stepSpot(view, by);
+    comparison = null;
+    view.mode = spot.mode;
+    view.box = spot.box;
+    view.start = null;
+    view.shape = null;
+    if (usualStart(view) !== spot.start) view.start = spot.start;
+  }
+  /** The arrow points the way the position moves, so the two swap on a left-handed neck. */
+  const arrows = $derived(
+    (['left', 'right'] as const).map((side) => {
+      const up = (side === 'right') !== (leftHanded && !comparing);
+      const by: 1 | -1 = up ? 1 : -1;
+      return { side, by, label: `${up ? 'Next' : 'Previous'} ${comparing ? 'mode' : 'position'}` };
+    }),
+  );
+
+  function chooseChord(degree: number) {
+    view.chord = view.chord === degree ? null : degree;
+    view.shape = null;
   }
 
-  type Panel = 'scale' | 'view';
+  type Panel = 'scale' | 'chords' | 'view';
+  const PANEL_NAMES: Record<Panel, string> = {
+    scale: 'Key and position',
+    chords: 'Chords and arpeggios',
+    view: 'View options',
+  };
   let panel = $state<Panel | null>(null);
   const toggles = $state<Partial<Record<Panel, HTMLElement>>>({});
   const toggle = (name: Panel) => (panel = panel === name ? null : name);
@@ -90,6 +153,8 @@
   function reset() {
     comparison = null;
     view.start = null;
+    view.shape = null;
+    view.box = 1;
   }
 
   // Opening someone's link must not replace the saved view until something is changed.
@@ -136,32 +201,40 @@
   </svg>
 {/snippet}
 
+{#snippet arrow(index: 0 | 1)}
+  {@const { side, by, label } = arrows[index]!}
+  <button type="button" class="step" aria-label={label} onclick={() => step(by)}>
+    {@render chevron(side)}
+  </button>
+{/snippet}
+
 <div class="app" class:open={panel}>
   <header><div class="logo">Guitar Smash</div></header>
 
   <main>
-    <p class="message" aria-live="polite">{comparison?.text ?? ''}</p>
+    <p class="message" aria-live="polite">
+      {#if comparison}{comparison.text}{/if}
+      {#if messages}<span class="extra">{messages}</span>{/if}
+    </p>
     <div class="slot" bind:clientHeight={boardSpace}>
       <Fretboard
         {notes}
         {title}
         labels={view.labels}
         highlights={view.highlights}
+        chord={chord !== null}
+        muted={shape && shape.muted}
         {compact}
         {leftHanded}
         changed={comparison?.changed ?? []}
-        zoom={compact && usesPosition}
+        zoom={compact && (usesPosition || shape !== null)}
         maxHeight={boardSpace}
       />
     </div>
   </main>
 
   <nav class="bar" aria-label="Controls">
-    {#if modal}
-      <button type="button" class="step" aria-label="Previous mode" onclick={() => stepMode(-1)}>
-        {@render chevron('left')}
-      </button>
-    {/if}
+    {@render arrow(0)}
     <h1>
       <button
         type="button"
@@ -173,15 +246,26 @@
         <span class="current">
           <span class="name">{title}</span>
           <span class="detail">
-            Key of {pretty(view.key)}{usesPosition ? ` · ${start ? `fret ${start}` : 'open'}` : ''}
+            {modal ? `Key of ${pretty(view.key)}` : `Position ${view.box}`}{usesPosition
+              ? ` · ${start ? `fret ${start}` : 'open'}`
+              : ''}
           </span>
         </span>
         {@render chevron(panel === 'scale' ? 'down' : 'up')}
       </button>
     </h1>
+    {@render arrow(1)}
     {#if modal}
-      <button type="button" class="step" aria-label="Next mode" onclick={() => stepMode(1)}>
-        {@render chevron('right')}
+      <button
+        type="button"
+        class:active={chord}
+        bind:this={toggles.chords}
+        aria-label={chord ? `Chords: ${chordName} shown` : 'Chords'}
+        aria-expanded={panel === 'chords'}
+        aria-controls="panel"
+        onclick={() => toggle('chords')}
+      >
+        {chordName ?? 'Chords'} {@render chevron(panel === 'chords' ? 'down' : 'up')}
       </button>
     {/if}
     <button
@@ -195,7 +279,7 @@
     </button>
   </nav>
 
-  <section id="panel" class="panel" aria-label={panel === 'view' ? 'View options' : 'Key and mode'} hidden={!panel}>
+  <section id="panel" class="panel" aria-label={panel && PANEL_NAMES[panel]} hidden={!panel}>
     {#if panel === 'scale'}
       <div class="pickers">
         <label>
@@ -241,14 +325,84 @@
             comparison = null;
           }}
         />
-        {#if usesPosition}
-          <Choice
-            legend="Place on neck"
-            options={startFrets(scale).map((value) => ({ value, label: fretName(value) }))}
-            value={start}
-            onchoose={(v) => (view.start = v)}
-          />
-        {/if}
+      {:else}
+        <div class="modes" role="group" aria-label="Position">
+          {#each boxNotes as note, i (note.name)}
+            <button
+              type="button"
+              aria-pressed={view.box === i + 1}
+              onclick={() => {
+                view.box = i + 1;
+                view.start = null;
+              }}
+            >
+              Position {i + 1}
+              <span>{pretty(note.name)}, fret {defaultStartFret(scale, note)}</span>
+            </button>
+          {/each}
+        </div>
+      {/if}
+      {#if usesPosition}
+        <Choice
+          legend="Place on neck"
+          options={startsFor(view).map((value) => ({ value, label: fretName(value) }))}
+          value={start}
+          onchoose={(v) => {
+            view.start = v;
+            view.shape = null;
+          }}
+        />
+      {/if}
+    {:else if panel === 'chords'}
+      <div class="modes chords" role="group" aria-label="Chord">
+        {#each chords as c, i (c.name)}
+          <button type="button" aria-pressed={view.chord === i} onclick={() => chooseChord(i)}>
+            {pretty(c.name)}
+          </button>
+        {/each}
+        <button type="button" disabled={!chord} onclick={() => (view.chord = null)}>Clear</button>
+      </div>
+      <Choice
+        legend="Play as"
+        options={[
+          { value: 'arpeggio', label: 'Arpeggio' },
+          { value: 'shape', label: 'Chord shape' },
+        ]}
+        value={view.play}
+        onchoose={(v) => (view.play = v)}
+      />
+      <Choice
+        legend="Notes in each chord"
+        options={[
+          { value: 'three', label: 'Three' },
+          { value: 'four', label: 'Four (7ths)' },
+        ]}
+        value={view.sevenths ? 'four' : 'three'}
+        onchoose={(v) => {
+          view.sevenths = v === 'four';
+          view.shape = null;
+        }}
+      />
+      {#if chord && shape}
+        <Choice
+          legend="Shape, by its lowest note"
+          options={shapesFor(chord).map((s) => ({
+            value: s.id,
+            label: `${STRING_NAMES[s.rootString]} ${s.rootFret || 'open'}${s.id.endsWith('o') ? ' (open)' : ''}`,
+          }))}
+          value={shape.id}
+          onchoose={(v) => (view.shape = v)}
+        />
+      {:else if usesPosition}
+        <Choice
+          legend="Playing order"
+          options={[
+            { value: 'on', label: 'Numbered' },
+            { value: 'off', label: 'Off' },
+          ]}
+          value={view.order ? 'on' : 'off'}
+          onchoose={(v) => (view.order = v === 'on')}
+        />
       {/if}
     {:else if panel === 'view'}
       <fieldset>
@@ -276,18 +430,17 @@
         value={view.labels}
         onchoose={(v) => (view.labels = v)}
       />
-      {#if modal}
-        <Choice
-          legend="Show"
-          options={[
-            { value: 'faded', label: 'Position in key' },
-            { value: 'only', label: 'Position only' },
-            { value: 'whole', label: 'Whole neck' },
-          ]}
-          value={view.show}
-          onchoose={(v) => (view.show = v)}
-        />
-      {/if}
+      <Choice
+        legend="Show"
+        options={[
+          { value: 'faded', label: 'Position in key' },
+          { value: 'only', label: 'Position only' },
+          { value: 'both', label: 'Next position too' },
+          { value: 'whole', label: 'Whole neck' },
+        ]}
+        value={view.show}
+        onchoose={(v) => (view.show = v)}
+      />
       <Choice
         legend="Guitar"
         options={[

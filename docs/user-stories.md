@@ -101,7 +101,7 @@ As a learner, I want to choose what is written on each note, so that I can focus
 ### US-08 Move between positions
 As a learner, I want to step through the positions, so that I can learn how they join up.
 
-- Next and previous move through the seven modal positions in order along the neck.
+- Next and previous move through the seven modal positions in order along the neck, and go round at either end. When comparing modes on one root, they change the mode instead.
 - The position's mode, root and starting fret are always shown.
 - I can show the neighbouring position at the same time, with shared notes indicated.
 - For pentatonic and blues scales, the controls step through five positions instead.
@@ -132,6 +132,7 @@ As a learner, I want an arpeggio overlay, so that I can play the notes of a chor
 | High E | 15 | G |
 
 - The overlay also works in the whole-neck view.
+- Chords and arpeggios are offered with the full scale. Pentatonic and blues scales leave out some of the chord notes.
 - Arpeggio and chord-shape overlays are clearly distinguished, and only one is active at a time.
 
 ### US-21 Use a left-handed guitar

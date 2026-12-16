@@ -2,12 +2,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { open } from './helpers';
 
-const PANELS = ['scale', 'view'] as const;
+const PANELS = ['scale', 'chords', 'view'] as const;
 
 for (const colorScheme of ['light', 'dark'] as const)
   test(`has no detectable WCAG 2.2 AA problems in ${colorScheme} mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    for (const query of ['', '?keep=root&labels=intervals', '?scale=minor+blues', '?show=whole']) {
+    for (const query of ['', '?keep=root&labels=intervals', '?chord=7&type=7th&show=both', '?chord=6&play=shape', '?show=whole']) {
       await page.goto(`/${query}`);
       await expect(page.locator('[data-note]').first()).toBeAttached();
       for (const panel of [null, ...PANELS]) {
@@ -24,7 +24,7 @@ for (const panel of PANELS)
   test(`every control can be reached with Tab and shows focus, with ${panel} open`, async ({ page }) => {
     await page.goto('/');
     await open(page, panel);
-    const total = await page.locator('select, button').count();
+    const total = await page.locator('select, button:enabled').count();
     const reached = new Set<number>();
     for (let i = 0; i < total + 4; i++) {
       await page.keyboard.press('Tab');

@@ -13,7 +13,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 |---|---|---|
 | Before development | 7 | 7 |
 | [Release 1: see a scale](backlog/release-1.md) | 19 | 19 |
-| [Release 2: connect the neck](backlog/release-2.md) | 1 | 13 |
+| [Release 2: connect the neck](backlog/release-2.md) | 11 | 13 |
 | [Release 3: hear it](backlog/release-3.md) | 0 | 10 |
 | [Release 4: listen to me](backlog/release-4.md) | 1 | 10 |
 | [Release 5: practise and test](backlog/release-5.md) | 0 | 9 |
@@ -59,16 +59,16 @@ A release is complete when its learner review is ticked, and only the learner ti
 [Backlog](backlog/release-2.md)
 
 - [x] **L-03** Add a left-handed view (US-21)
-- [ ] **R2-01** Generate the five pentatonic and blues positions (US-08)
-- [ ] **R2-02** Step through positions (US-08)
-- [ ] **R2-03** Show the neighbouring position (US-08)
-- [ ] **R2-04** Work out the chords in each key (US-10, US-11)
-- [ ] **R2-05** Add the chord picker and highlighting (US-10)
-- [ ] **R2-06** Add playable chord shapes (US-10)
-- [ ] **R2-07** Work out arpeggios within a position (US-11)
-- [ ] **R2-08** Add the arpeggio overlay (US-11)
-- [ ] **R2-09** Show the arpeggio's playing order (US-11)
-- [ ] **R2-10** Include the new settings in saved views and links (US-06)
+- [x] **R2-01** Generate the five pentatonic and blues positions (US-08)
+- [x] **R2-02** Step through positions (US-08)
+- [x] **R2-03** Show the neighbouring position (US-08)
+- [x] **R2-04** Work out the chords in each key (US-10, US-11)
+- [x] **R2-05** Add the chord picker and highlighting (US-10)
+- [x] **R2-06** Add playable chord shapes (US-10)
+- [x] **R2-07** Work out arpeggios within a position (US-11)
+- [x] **R2-08** Add the arpeggio overlay (US-11)
+- [x] **R2-09** Show the arpeggio's playing order (US-11)
+- [x] **R2-10** Include the new settings in saved views and links (US-06)
 - [ ] **R2-11** Test the release (US-08, US-10, US-11, US-21)
 - [ ] **R2-12** Learner review (US-08, US-10, US-11, US-21)
 

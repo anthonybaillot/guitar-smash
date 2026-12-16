@@ -3,9 +3,11 @@ import type { Page } from '@playwright/test';
 /** The name of the mode or scale on the control bar. */
 export const title = (page: Page) => page.locator('h1 .name');
 
-export async function open(page: Page, panel: 'scale' | 'view') {
+export async function open(page: Page, panel: 'scale' | 'chords' | 'view') {
   const toggle =
-    panel === 'scale' ? page.locator('h1 button') : page.getByRole('button', { name: 'View' });
+    panel === 'scale'
+      ? page.locator('h1 button')
+      : page.getByRole('button', { name: panel === 'view' ? 'View' : /^Chords/ });
   if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
 }
 
@@ -22,6 +24,12 @@ export async function pressScale(page: Page, name: string | RegExp) {
 export async function pressView(page: Page, name: string | RegExp) {
   await open(page, 'view');
   await inPanel(page, name).click();
+}
+
+/** Opens the chords panel if needed, then presses one of its buttons, matching the whole name. */
+export async function pressChords(page: Page, name: string | RegExp) {
+  await open(page, 'chords');
+  await page.locator('#panel').getByRole('button', { name, exact: true }).click();
 }
 
 export async function choose(page: Page, menu: 'Key' | 'Scale', value: string) {

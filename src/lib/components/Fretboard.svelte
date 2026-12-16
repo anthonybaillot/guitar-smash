@@ -1,13 +1,19 @@
 <script lang="ts">
-  import { LAST_FRET, STRING_NAMES, type BoardNote } from '../music/guitar';
+  import type { DrawnNote } from '../board';
+  import { LAST_FRET, STRING_NAMES } from '../music/guitar';
   import { pretty, type Role } from '../music/theory';
+  import type { ScaleRole } from '../view';
   import NoteShape from './NoteShape.svelte';
 
   interface Props {
-    notes: BoardNote[];
+    notes: DrawnNote[];
     title: string;
     labels: 'names' | 'intervals' | 'none';
-    highlights: Record<Role, boolean>;
+    highlights: Record<ScaleRole, boolean>;
+    /** Chord notes always keep their colours. */
+    chord: boolean;
+    /** Strings not to play in a chord shape, or null when not showing one. */
+    muted: number[] | null;
     /** Pitch classes to ring, after a change of mode. */
     changed: number[];
     /** Show only the frets around the position, for small screens. */
@@ -18,7 +24,7 @@
     /** Shrink the board to fit this height, down to a readable minimum. */
     maxHeight: number;
   }
-  let { notes, title, labels, highlights, changed, zoom, compact, leftHanded, maxHeight }: Props = $props();
+  let { notes, title, labels, highlights, chord, muted, changed, zoom, compact, leftHanded, maxHeight }: Props = $props();
 
   const INLAYS = [3, 5, 7, 9, 15, 17, 19, 21];
   const TOUCH = 46;
@@ -35,11 +41,11 @@
 
   const view = $derived.by(() => {
     if (!zoom) return { from: 0, count: LAST_FRET + 1 };
-    const frets = notes.filter((n) => n.inPosition).map((n) => n.fret);
+    const frets = notes.filter((n) => n.look !== 'faded').map((n) => n.fret);
     const low = Math.min(...frets);
     const span = Math.max(...frets) - low + 1;
     const fits = Math.floor((width - 2 * pad) / TOUCH);
-    const count = Math.min(LAST_FRET + 1, Math.max(7, fits));
+    const count = Math.min(LAST_FRET + 1, Math.max(7, span, fits));
     const centred = low - Math.floor((count - span) / 2);
     return { from: Math.max(0, Math.min(centred, LAST_FRET + 1 - count)), count };
   });
@@ -58,11 +64,20 @@
   const boardWidth = $derived(column * view.count + 2 * pad);
   const height = $derived(bottom + row * 0.12 + LABELS);
   const frets = $derived(Array.from({ length: view.count }, (_, i) => view.from + i));
+  const LAYERS = ['faded', 'next', 'main'];
+  const main = $derived(notes.filter((n) => n.look === 'main'));
+  const shapeFret = $derived(Math.min(...main.map((n) => n.fret)));
+  const line = (points: DrawnNote[]) =>
+    points.map((n) => `${x(n.fret)},${y(n.string)}`).join(' ');
+  const path = $derived(
+    main.filter((n) => n.order !== null).toSorted((a, b) => a.order! - b.order!),
+  );
   // Faded notes first, so highlighted ones are drawn on top.
   const visible = $derived(
     notes
       .filter((n) => n.fret >= view.from && n.fret < view.from + view.count)
-      .toSorted((a, b) => Number(a.inPosition) - Number(b.inPosition)),
+      .filter((n) => !(muted?.includes(n.string) && n.fret === shapeFret))
+      .toSorted((a, b) => LAYERS.indexOf(a.look) - LAYERS.indexOf(b.look)),
   );
 
   const x = (fret: number) => {
@@ -72,13 +87,20 @@
   /** The fret wire is on the side nearest the bridge. */
   const wire = (fret: number) => x(fret) + (leftHanded ? -column : column) / 2;
   const y = (string: number) => top + (5 - string) * row;
-  const text = (n: BoardNote) =>
+  const text = (n: DrawnNote) =>
     labels === 'none' ? '' : pretty(labels === 'names' ? n.note.name : n.note.interval);
-  const ROLE_NAMES: Record<Role, string> = { root: 'root', third: '3rd', fifth: '5th' };
-  const describe = (n: BoardNote) =>
+  const ROLE_NAMES: Record<Role, string> = { root: 'root', third: '3rd', fifth: '5th', seventh: '7th' };
+  const describe = (n: DrawnNote) =>
     `${n.fret ? `fret ${n.fret}` : 'open'} ${pretty(n.note.name)}` +
     (n.note.role ? ` (${ROLE_NAMES[n.note.role]})` : '');
-  const roleOf = (n: BoardNote) => (n.note.role && highlights[n.note.role] ? n.note.role : null);
+  const roleOf = ({ note: { role } }: DrawnNote) =>
+    role && (chord || role === 'seventh' || highlights[role]) ? role : null;
+  const COLOURS: Record<Role, string> = {
+    root: 'var(--root-light)',
+    third: 'var(--third)',
+    fifth: 'var(--fifth)',
+    seventh: 'var(--seventh)',
+  };
 </script>
 
 <div class="board" bind:clientWidth={width}>
@@ -111,13 +133,24 @@
         {#each STRING_NAMES as name, s (name)}
           <rect class="string" x="0" y={y(s) - (6 - s) * 0.3} width={boardWidth} height={(6 - s) * 0.6} />
         {/each}
+        {#if muted}
+          <polyline class="grip" points={line(main)} stroke-width={radius * 1.1} />
+          {#each muted as s (s)}
+            <text class="muted" x={x(shapeFret)} y={y(s)} font-size={Math.max(18, radius * 1.3)}>×</text>
+          {/each}
+        {:else if path.length}
+          <polyline class="path" points={line(path)} />
+        {/if}
         {#each visible as n (`${n.string}-${n.fret}`)}
           {@const cx = x(n.fret)}
           {@const cy = y(n.string)}
-          {#if n.inPosition}
+          {#if n.look === 'main'}
             {@const role = roleOf(n)}
             <g data-note={n.note.name} data-role={role} data-string={n.string} data-fret={n.fret}>
               <NoteShape {role} x={cx} y={cy} r={radius} />
+              {#if n.shared}
+                <circle class="in-both" {cx} {cy} r={radius * 1.18} />
+              {/if}
               {#if changed.includes(n.note.chroma)}
                 <circle class="changed" {cx} {cy} r={radius * 1.12} />
               {/if}
@@ -127,6 +160,22 @@
                 font-size={Math.max(13, radius * 0.95)}
                 fill={role === 'root' ? '#fff' : 'var(--dark)'}>{text(n)}</text
               >
+              {#if n.order !== null}
+                <circle class="order" cx={cx + radius * 0.85} cy={cy - radius * 0.8} r={Math.max(8, radius * 0.45)} />
+                <text
+                  class="order-text"
+                  x={cx + radius * 0.85}
+                  y={cy - radius * 0.8 + 0.5}
+                  font-size={Math.max(11, radius * 0.55)}>{n.order}</text
+                >
+              {/if}
+            </g>
+          {:else if n.look === 'next'}
+            {@const role = roleOf(n)}
+            {@const colour = role ? COLOURS[role] : 'var(--note)'}
+            <g data-next={n.note.name} data-string={n.string} data-fret={n.fret}>
+              <circle class="next" {cx} {cy} r={radius * 0.82} stroke={colour} />
+              <text x={cx} y={cy + 0.5} font-size={Math.max(12, radius * 0.8)} fill={colour}>{text(n)}</text>
             </g>
           {:else}
             <circle class="faded" {cx} {cy} r={radius * 0.68} />
@@ -140,10 +189,10 @@
       <ul>
         {#each STRING_NAMES as name, s (name)}
           <li>
-            {name} string: {notes
-              .filter((n) => n.inPosition && n.string === s)
+            {name} string: {main
+              .filter((n) => n.string === s)
               .map(describe)
-              .join(', ')}
+              .join(', ') || 'not played'}
           </li>
         {/each}
       </ul>
@@ -197,6 +246,39 @@
   }
   .faded-text {
     fill: #e3d5cb;
+  }
+  .next {
+    fill: var(--wood);
+    stroke-width: 2.5;
+  }
+  .in-both {
+    fill: none;
+    stroke: var(--note);
+    stroke-width: 2.5;
+    stroke-dasharray: 5 4;
+  }
+  .path {
+    fill: none;
+    stroke: var(--note);
+    stroke-width: 3;
+    opacity: 0.55;
+  }
+  .grip {
+    fill: none;
+    stroke: var(--note);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.35;
+  }
+  .muted {
+    fill: var(--note);
+  }
+  .order {
+    fill: #000;
+    stroke: var(--note);
+  }
+  .order-text {
+    fill: #fff;
   }
   .changed {
     fill: none;

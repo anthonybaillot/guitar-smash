@@ -19,3 +19,6 @@ Progress is tracked in the [checklist](../checklist.md). Full acceptance criteri
 | R2-10 | Include the new settings in saved views and links | US-06 | Chord and arpeggio views restore, and release 1 links still work | R2-03, R2-06, R2-09 |
 | R2-11 | Test the release | US-08, US-10, US-11, US-21 | All acceptance criteria pass on supported browsers and screen sizes | R2-01 to R2-10 |
 | R2-12 | Learner review | US-08, US-10, US-11, US-21 | The learner has used it in practice, and feedback is added to the backlog | R2-11 |
+
+## Notes
+- R2-11: all criteria pass in Chromium. Edge, Firefox and WebKit follow in the first GitHub run after this change.

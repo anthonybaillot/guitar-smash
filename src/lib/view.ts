@@ -1,6 +1,7 @@
 // Everything that defines what is on screen, and its text form for links and storage (ADR-0007).
 // Links are a public format: keep old parameter names and values working.
-import { startFrets } from './music/positions';
+import { chordsInKey, shapesFor } from './music/chords';
+import { mainNotes, startFrets } from './music/positions';
 import {
   KEYS,
   MODES,
@@ -16,10 +17,12 @@ import {
 
 const SCALES = ['modes', ...OTHER_SCALES] as const;
 const KEEPS = ['key', 'root'] as const;
-const SHOWS = ['faded', 'only', 'whole'] as const;
+const SHOWS = ['faded', 'only', 'both', 'whole'] as const;
+const PLAYS = ['arpeggio', 'shape'] as const;
+export type ScaleRole = Exclude<Role, 'seventh'>;
 const LABELS = ['names', 'intervals', 'none'] as const;
-const ROLES: readonly Role[] = ['root', 'third', 'fifth'];
-const PARAMS = ['key', 'scale', 'mode', 'keep', 'start', 'show', 'labels', 'highlight'];
+const ROLES: readonly ScaleRole[] = ['root', 'third', 'fifth'];
+const PARAMS = ['key', 'scale', 'mode', 'keep', 'start', 'show', 'labels', 'highlight', 'box', 'chord'];
 const STORAGE_KEY = 'guitar-smash:view';
 const HAND_KEY = 'guitar-smash:left-handed';
 
@@ -33,7 +36,17 @@ export interface View {
   start: number | null;
   show: (typeof SHOWS)[number];
   labels: (typeof LABELS)[number];
-  highlights: Record<Role, boolean>;
+  highlights: Record<ScaleRole, boolean>;
+  /** Which position of a pentatonic or blues scale, from 1 to 5. */
+  box: number;
+  /** A chord in the key, where 0 is built on the first note of the major key. */
+  chord: number | null;
+  sevenths: boolean;
+  play: (typeof PLAYS)[number];
+  /** Which chord shape, or null for the nearest. */
+  shape: string | null;
+  /** Number the notes of an arpeggio. */
+  order: boolean;
 }
 
 export const scaleOf = (view: Pick<View, 'key' | 'scale' | 'mode'>): GuitarScale =>
@@ -50,6 +63,14 @@ export function toQuery(view: View): string {
     highlight: ROLES.filter((role) => view.highlights[role]).join('.') || 'none',
   });
   if (view.start !== null) params.set('start', String(view.start));
+  if (view.scale !== 'modes') params.set('box', String(view.box));
+  else if (view.chord !== null) {
+    params.set('chord', String(view.chord + 1));
+    params.set('type', view.sevenths ? '7th' : 'triad');
+    params.set('play', view.play);
+    params.set('order', view.order ? 'yes' : 'no');
+    if (view.shape) params.set('shape', view.shape);
+  }
   return params.toString();
 }
 
@@ -60,8 +81,8 @@ export function fromQuery(query: string): View {
     allowed.find((value) => value === params.get(name)) ?? fallback;
 
   const highlight = params.get('highlight')?.split('.') ?? [];
-  const valid = highlight.join() === 'none' || highlight.some((h) => ROLES.includes(h as Role));
-  const on = (role: Role) => !valid || highlight.includes(role);
+  const valid = highlight.join() === 'none' || highlight.some((h) => ROLES.includes(h as ScaleRole));
+  const on = (role: ScaleRole) => !valid || highlight.includes(role);
 
   const view: View = {
     key: pick('key', KEYS, 'G'),
@@ -72,9 +93,22 @@ export function fromQuery(query: string): View {
     show: pick('show', SHOWS, 'faded'),
     labels: pick('labels', LABELS, 'names'),
     highlights: { root: on('root'), third: on('third'), fifth: on('fifth') },
+    box: Number(pick('box', ['1', '2', '3', '4', '5'], '1')),
+    chord: null,
+    sevenths: params.get('type') === '7th',
+    play: pick('play', PLAYS, 'arpeggio'),
+    shape: null,
+    order: params.get('order') !== 'no',
   };
-  if (view.scale === 'modes') {
-    view.start = startFrets(scaleOf(view)).find((f) => String(f) === params.get('start')) ?? null;
+  const modal = view.scale === 'modes';
+  const scale = scaleOf(view);
+  const first = modal ? scale.root : mainNotes(scale)[view.box - 1];
+  view.start = startFrets(scale, first).find((f) => String(f) === params.get('start')) ?? null;
+  const chord = Number(pick('chord', ['1', '2', '3', '4', '5', '6', '7'], '' as '1'));
+  if (modal && chord) {
+    view.chord = chord - 1;
+    const shapes = shapesFor(chordsInKey(view.key, view.sevenths)[view.chord]!);
+    view.shape = shapes.find((s) => s.id === params.get('shape'))?.id ?? null;
   }
   return view;
 }

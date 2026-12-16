@@ -23,7 +23,8 @@ export const OTHER_SCALES = [
 ] as const;
 export type OtherScale = (typeof OTHER_SCALES)[number];
 
-export type Role = 'root' | 'third' | 'fifth';
+/** Only chords have a seventh. */
+export type Role = 'root' | 'third' | 'fifth' | 'seventh';
 
 export interface ScaleNote {
   name: string;
@@ -32,6 +33,8 @@ export interface ScaleNote {
   /** Interval from the scale's root, e.g. "b3". */
   interval: string;
   role: Role | null;
+  /** The extra note that turns a pentatonic into a blues scale. */
+  passing?: boolean;
 }
 
 export interface GuitarScale {
@@ -70,6 +73,7 @@ function build(root: string, type: string): GuitarScale {
   const main = (number: string) => scale.intervals.findLast((i) => i.startsWith(number));
   const third = main('3');
   const fifth = main('5');
+  const blue = type === 'minor blues' ? 'b5' : type === 'major blues' ? 'b3' : null;
   const notes = scale.notes.map((name, i): ScaleNote => {
     const interval = scale.intervals[i]!;
     return {
@@ -77,6 +81,7 @@ function build(root: string, type: string): GuitarScale {
       chroma: chromaOf(name),
       interval: intervalLabel(interval),
       role: i === 0 ? 'root' : interval === third ? 'third' : interval === fifth ? 'fifth' : null,
+      ...(intervalLabel(interval) === blue && { passing: true }),
     };
   });
   return { name: `${root} ${type}`, root: notes[0]!, notes };

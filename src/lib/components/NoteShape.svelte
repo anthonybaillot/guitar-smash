@@ -19,6 +19,11 @@
 {:else if role === 'fifth'}
   <circle cx={x} cy={y} {r} fill="var(--fifth)" />
   <circle cx={x} cy={y} r={r * 0.83} fill="none" stroke="var(--dark)" stroke-width="1.5" />
+{:else if role === 'seventh'}
+  <polygon
+    points="{x},{y - r * 1.2} {x + r * 1.2},{y} {x},{y + r * 1.2} {x - r * 1.2},{y}"
+    fill="var(--seventh)"
+  />
 {:else}
   <circle cx={x} cy={y} r={r * 0.9} fill="var(--note)" />
 {/if}
