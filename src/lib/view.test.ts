@@ -16,6 +16,7 @@ const custom: View = {
   play: 'shape',
   shape: '1-6',
   order: false,
+  fingering: 'scale',
 };
 
 describe('saved and shared views', () => {

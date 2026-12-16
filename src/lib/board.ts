@@ -1,4 +1,5 @@
 // Works out what to draw for a view. Contains no drawing code.
+import { arpeggioShapes, type ArpeggioShape } from './music/arpeggios';
 import { byPitch, chordsInKey, lowestFret, shapesFor, type Chord, type ChordShape } from './music/chords';
 import { boardNotes, type Location } from './music/guitar';
 import { defaultStartFret, mainNotes, positionFrom, startFrets } from './music/positions';
@@ -43,20 +44,29 @@ export function spotsAlongNeck(view: View): Spot[] {
   return spots.sort((a, b) => a.start - b.start);
 }
 
-const indexOfSpot = (view: View, spots: Spot[]) =>
-  spots.findIndex((s) => s.mode === view.mode && s.box === view.box && s.start === startOf(view));
+/** The positions to step through. Compact arpeggios skip those that start off the chord. */
+function stops(view: View) {
+  const chord = compactOf(view) && chordOf(view);
+  const starts = chord && arpeggioShapes(chord).map((s) => s.start);
+  const here = compactOf(view)?.start ?? startOf(view);
+  const spots = spotsAlongNeck(view).filter((s) => !starts || starts.includes(s.start));
+  return {
+    spots,
+    above: spots.find((s) => s.start > here),
+    below: spots.findLast((s) => s.start < here),
+  };
+}
 
 /** The position one step up or down the neck, going round at either end. */
 export function stepSpot(view: View, by: 1 | -1): Spot {
-  const spots = spotsAlongNeck(view);
-  return spots[(indexOfSpot(view, spots) + by + spots.length) % spots.length]!;
+  const { spots, above, below } = stops(view);
+  return by === 1 ? (above ?? spots[0]!) : (below ?? spots.at(-1)!);
 }
 
 /** The next position up, or the one below for the last on the neck. */
 export function neighbourOf(view: View): Spot {
-  const spots = spotsAlongNeck(view);
-  const index = indexOfSpot(view, spots);
-  return spots[index + 1] ?? spots[index - 1]!;
+  const { above, below } = stops(view);
+  return (above ?? below)!;
 }
 
 export const nameSpot = (view: View, spot: Spot): string =>
@@ -66,6 +76,19 @@ export const nameSpot = (view: View, spot: Spot): string =>
 
 export const chordOf = (view: View): Chord | null =>
   view.chord !== null && isModal(view) ? chordsInKey(view.key, view.sevenths)[view.chord]! : null;
+
+/** The compact arpeggio nearest the current position, if that is what is being shown. */
+export function compactOf(view: View): ArpeggioShape | null {
+  const chord = chordOf(view);
+  if (!chord || view.play !== 'arpeggio' || view.fingering !== 'compact' || view.show === 'whole')
+    return null;
+  const distance = (s: ArpeggioShape) => Math.abs(s.start - startOf(view));
+  return arpeggioShapes(chord).reduce((best, s) => (distance(s) < distance(best) ? s : best));
+}
+
+/** Where the notes of a view are played, when it shows one position. */
+const placesIn = (view: View): Location[] =>
+  compactOf(view)?.locations ?? positionFrom(scaleOf(view), startOf(view));
 
 /** The chosen shape, or the one nearest the current position. */
 export function shapeOf(view: View): ChordShape | null {
@@ -90,11 +113,9 @@ export function notesToDraw(view: View): DrawnNote[] {
     return (l: Location) => keys.has(`${l.string}-${l.fret}`);
   };
   const inShape = shape && holds(shape.locations);
-  const inPosition = whole ? () => true : holds(positionFrom(scale, startOf(view)));
+  const inPosition = whole ? () => true : holds(placesIn(view));
   const inNext =
-    view.show === 'both'
-      ? holds(positionFrom(scaleOf({ ...view, ...neighbourOf(view) }), neighbourOf(view).start))
-      : () => false;
+    view.show === 'both' ? holds(placesIn({ ...view, ...neighbourOf(view) })) : () => false;
 
   const notes = boardNotes(scale, null).flatMap((place): DrawnNote[] => {
     const tone = chord?.notes.find((n) => n.chroma === place.note.chroma);

@@ -126,7 +126,7 @@ describe('moving along the neck', () => {
 
 describe('arpeggios', () => {
   it('matches the E minor example in US-11, in playing order', () => {
-    const notes = notesToDraw(fromQuery('key=G&mode=Aeolian&chord=6')).filter((n) => n.look === 'main');
+    const notes = notesToDraw(fromQuery('key=G&mode=Aeolian&chord=6&fingering=scale')).filter((n) => n.look === 'main');
     expect(byString(notes)).toEqual([[12, 15], [14], [14], [12, 16], [17], [15]]);
     const ordered = notes.sort((a, b) => a.order! - b.order!);
     expect(ordered.map((n) => n.note.name).join(' ')).toBe('E G B E G B E G');
@@ -136,7 +136,7 @@ describe('arpeggios', () => {
   });
 
   it('includes sevenths, and works across the whole neck', () => {
-    const inPosition = notesToDraw(fromQuery('key=G&mode=Aeolian&chord=6&type=7th'));
+    const inPosition = notesToDraw(fromQuery('key=G&mode=Aeolian&chord=6&type=7th&fingering=scale'));
     expect(inPosition.some((n) => n.look === 'main' && n.note.name === 'D' && n.note.role === 'seventh')).toBe(true);
     const whole = notesToDraw(fromQuery('key=G&chord=6&show=whole'));
     expect(whole.filter((n) => n.look === 'main').length).toBeGreaterThan(30);

@@ -17,7 +17,8 @@ Progress is tracked in the [checklist](../checklist.md). Full acceptance criteri
 | R2-08 | Add the arpeggio overlay | US-11 | Chord notes are marked by role, in position and whole-neck views, and clearly differ from chord shapes | R2-05, R2-07 |
 | R2-09 | Show the arpeggio's playing order | US-11 | The order runs from lowest to highest and can be turned off | R2-08 |
 | R2-10 | Include the new settings in saved views and links | US-06 | Chord and arpeggio views restore, and release 1 links still work | R2-03, R2-06, R2-09 |
-| R2-11 | Test the release | US-08, US-10, US-11, US-21 | All acceptance criteria pass on supported browsers and screen sizes | R2-01 to R2-10 |
+| R2-13 | Add compact arpeggio fingering (from learner feedback) | US-11 | Shapes match the learner's four Em7 diagrams, and cover every chord in every key | R2-08, R2-09 |
+| R2-11 | Test the release | US-08, US-10, US-11, US-21 | All acceptance criteria pass on supported browsers and screen sizes | R2-01 to R2-10, R2-13 |
 | R2-12 | Learner review | US-08, US-10, US-11, US-21 | The learner has used it in practice, and feedback is added to the backlog | R2-11 |
 
 ## Notes

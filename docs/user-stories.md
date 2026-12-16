@@ -118,9 +118,20 @@ As a learner, I want to see which chords belong to a key, so that I can connect 
 As a learner, I want an arpeggio overlay, so that I can play the notes of a chord within the scale I am learning.
 
 - I can choose the arpeggio of any chord in the key, as a triad or a 7th chord.
-- The overlay shows every chord note within the current position, marked as root, 3rd, 5th or 7th of the chord.
+- Chord notes are marked as root, 3rd, 5th or 7th of the chord.
+- I can choose between two fingerings. Compact, the default, keeps my hand in one place, with a shape starting on each note of the chord. "Follow the scale" shows every chord note within the current scale position.
+- With compact fingering, the arrows step between the shapes. If the current position does not start on a chord note, the nearest shape is shown and its fret is given.
 - The order to play the notes in, from lowest to highest, can be shown.
-- Given the Aeolian position at fret 12 in G major / E minor, the Em triad arpeggio shows:
+- Compact Em7 shapes match the ones I was taught:
+
+| Starts at | Low E | A | D | G | B | High E |
+|---|---|---|---|---|---|---|
+| Fret 3 | 3 | 2, 5 | 2, 5 | 4 | 3, 5 | 3 |
+| Fret 7 | 7 | 5, 7 | 5, 9 | 7, 9 | 8 | 7 |
+| Fret 10 | 10, 12 | 10 | 9, 12 | 9, 12 | 12 | 10, 12 |
+| Fret 12 | 12, 15 | 14 | 12, 14 | 12 | 12, 15 | 12 |
+
+- Given the Aeolian position at fret 12 in G major / E minor, the Em triad arpeggio that follows the scale shows:
 
 | String | Frets | Notes |
 |---|---|---|

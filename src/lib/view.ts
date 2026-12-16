@@ -19,6 +19,7 @@ const SCALES = ['modes', ...OTHER_SCALES] as const;
 const KEEPS = ['key', 'root'] as const;
 const SHOWS = ['faded', 'only', 'both', 'whole'] as const;
 const PLAYS = ['arpeggio', 'shape'] as const;
+const FINGERINGS = ['compact', 'scale'] as const;
 export type ScaleRole = Exclude<Role, 'seventh'>;
 const LABELS = ['names', 'intervals', 'none'] as const;
 const ROLES: readonly ScaleRole[] = ['root', 'third', 'fifth'];
@@ -43,6 +44,8 @@ export interface View {
   chord: number | null;
   sevenths: boolean;
   play: (typeof PLAYS)[number];
+  /** Arpeggios in one hand position, or picked out of the scale position. */
+  fingering: (typeof FINGERINGS)[number];
   /** Which chord shape, or null for the nearest. */
   shape: string | null;
   /** Number the notes of an arpeggio. */
@@ -68,6 +71,7 @@ export function toQuery(view: View): string {
     params.set('chord', String(view.chord + 1));
     params.set('type', view.sevenths ? '7th' : 'triad');
     params.set('play', view.play);
+    params.set('fingering', view.fingering);
     params.set('order', view.order ? 'yes' : 'no');
     if (view.shape) params.set('shape', view.shape);
   }
@@ -97,6 +101,7 @@ export function fromQuery(query: string): View {
     chord: null,
     sevenths: params.get('type') === '7th',
     play: pick('play', PLAYS, 'arpeggio'),
+    fingering: pick('fingering', FINGERINGS, 'compact'),
     shape: null,
     order: params.get('order') !== 'no',
   };

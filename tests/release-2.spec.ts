@@ -77,6 +77,7 @@ test('lists the chords in the key, and highlights one', async ({ page }) => {
 
 test('shows the E minor arpeggio from the story, in order', async ({ page }) => {
   await pressChords(page, 'Em');
+  await pressChords(page, 'Follow the scale');
   expect(await frets(page)).toEqual(
     ['0:12', '0:15', '1:14', '2:14', '3:12', '3:16', '4:17', '5:15'].sort(),
   );
@@ -89,6 +90,26 @@ test('shows the E minor arpeggio from the story, in order', async ({ page }) => 
   await expect(page.locator('[data-note="D"][data-role="seventh"]').first()).toBeAttached();
   await pressView(page, 'Whole neck');
   expect(await page.locator('[data-note]').count()).toBeGreaterThan(30);
+});
+
+test('keeps compact arpeggios in one place, and steps between them', async ({ page }) => {
+  await pressChords(page, 'Four (7ths)');
+  await pressChords(page, 'Em7');
+  expect(await frets(page)).toEqual(
+    ['0:12', '0:15', '1:14', '2:12', '2:14', '3:12', '4:12', '4:15', '5:12'].sort(),
+  );
+  await step(page, 'Previous position');
+  await expect(title(page)).toHaveText('D Mixolydian');
+  await step(page, 'Previous position');
+  await expect(title(page)).toHaveText('B Phrygian');
+  expect(await frets(page)).toEqual(
+    ['0:7', '1:5', '1:7', '2:5', '2:9', '3:7', '3:9', '4:8', '5:7'].sort(),
+  );
+  await pressScale(page, /Dorian/);
+  await expect(page.getByText('Nearest Em7 arpeggio, fret 3: E, G, B, D.')).toBeVisible();
+  await pressView(page, 'Whole neck');
+  await open(page, 'chords');
+  await expect(inPanel(page, 'Compact')).toHaveCount(0);
 });
 
 test('shows chord shapes differently from arpeggios', async ({ page }) => {

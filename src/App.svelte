@@ -4,6 +4,7 @@
   import NoteShape from './lib/components/NoteShape.svelte';
   import {
     chordOf,
+    compactOf,
     nameSpot,
     neighbourOf,
     notesToDraw,
@@ -59,6 +60,7 @@
   const chords = $derived(chordsInKey(view.key, view.sevenths));
   const chord = $derived(chordOf(view));
   const shape = $derived(shapeOf(view));
+  const compactShape = $derived(compactOf(view));
   const boxNotes = $derived(mainNotes(scale));
   // Phones, either way up. Keep in step with the media queries in app.css.
   const compact = $derived(innerWidth < 600 || innerHeight <= 500);
@@ -68,8 +70,13 @@
   const messages = $derived.by(() => {
     const all: string[] = [];
     if (chord && shape) all.push(`${chordName} chord: play the notes together.`);
-    else if (chord)
-      all.push(`${chordName} arpeggio: ${chord.notes.map((n) => pretty(n.name)).join(', ')}.`);
+    else if (chord) {
+      const elsewhere = compactShape && compactShape.start !== start;
+      const name = elsewhere
+        ? `Nearest ${chordName} arpeggio, ${fretName(compactShape.start).toLowerCase()}`
+        : `${chordName} arpeggio`;
+      all.push(`${name}: ${chord.notes.map((n) => pretty(n.name)).join(', ')}.`);
+    }
     if (view.show === 'both' && !shape) {
       const next = neighbourOf(view);
       all.push(`Outlined: ${nameSpot(view, next)}, ${fretName(next.start).toLowerCase()}. Ringed: in both.`);
@@ -403,6 +410,15 @@
           onchoose={(v) => (view.shape = v)}
         />
       {:else if usesPosition}
+        <Choice
+          legend="Arpeggio fingering"
+          options={[
+            { value: 'compact', label: 'Compact' },
+            { value: 'scale', label: 'Follow the scale' },
+          ]}
+          value={view.fingering}
+          onchoose={(v) => (view.fingering = v)}
+        />
         <Choice
           legend="Playing order"
           options={[

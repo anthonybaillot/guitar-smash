@@ -15,6 +15,7 @@ Each significant technical decision has its own numbered file.
 | [0009](0009-host-on-github-pages.md) | Host on GitHub Pages | Accepted |
 | [0010](0010-small-custom-service-worker.md) | Small custom service worker for offline use | Accepted |
 | [0011](0011-chord-shapes-from-templates.md) | Chord shapes from standard templates | Accepted |
+| [0012](0012-compact-arpeggios.md) | Compact arpeggio fingering by default | Accepted |
 
 ## Adding a record
 
