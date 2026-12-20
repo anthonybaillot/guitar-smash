@@ -1,6 +1,9 @@
 <script lang="ts">
   import Choice from './lib/components/Choice.svelte';
   import Fretboard from './lib/components/Fretboard.svelte';
+  import HelpSheet from './lib/components/HelpSheet.svelte';
+  import Tour from './lib/components/Tour.svelte';
+  import { HELP_IN_VIEW, NOTES, readSeen, saveSeen, TIPS, TOUR, type Tip } from './lib/help';
   import NoteShape from './lib/components/NoteShape.svelte';
   import {
     chordOf,
@@ -52,6 +55,36 @@
   let innerHeight = $state(0);
   let boardSpace = $state(0);
 
+  // Help (ADR-0013). The header is hidden on a phone held sideways: keep in step with app.css.
+  const seen = $state(readSeen());
+  let helpOpen = $state(false);
+  let touring = $state(false);
+  let notesOn = $state(false);
+  let helpButton = $state<HTMLElement>();
+  const headerHidden = $derived(innerHeight <= 500 && innerWidth >= 500);
+  const notesText = $derived(notesOn ? NOTES : null);
+  function remember(change: () => void) {
+    change();
+    saveSeen($state.snapshot(seen));
+  }
+  function startTour() {
+    panel = null;
+    helpOpen = false;
+    touring = true;
+  }
+  const tourSteps = $derived(
+    TOUR.filter((s) => s.target !== 'chords' || modal).map((s) => {
+      const step = s.target === 'help' && headerHidden ? HELP_IN_VIEW : s;
+      const find = (): Element[] => {
+        if (step.target === 'board') return [...document.querySelectorAll('.slot svg')].slice(0, 1);
+        if (step.target === 'arrows') return [...document.querySelectorAll('.bar .step')];
+        const el = { name: toggles.scale, chords: toggles.chords, view: toggles.view, help: helpButton }[step.target];
+        return el ? [el] : [];
+      };
+      return { step, find };
+    }),
+  );
+
   const modal = $derived(view.scale === 'modes');
   const scale = $derived(scaleOf(view));
   const start = $derived(startOf(view));
@@ -67,6 +100,23 @@
   const title = $derived(pretty(scale.root.name) + scale.name.slice(scale.root.name.length));
 
   const chordName = $derived(chord && pretty(chord.name));
+
+  // A tip shows until it is dismissed or what it is about goes away, then never again.
+  const tip = $derived.by((): { id: Tip; text: string } | null => {
+    if (shape && !seen.tips.includes('shape')) return { id: 'shape', text: TIPS.shape() };
+    if (chord && !shape && chordName && !seen.tips.includes('chord'))
+      return { id: 'chord', text: TIPS.chord(chordName) };
+    return null;
+  });
+  let lastTip: Tip | null = null;
+  $effect(() => {
+    const id = tip?.id ?? null;
+    if (lastTip && lastTip !== id && !seen.tips.includes(lastTip)) {
+      const done = lastTip;
+      remember(() => seen.tips.push(done));
+    }
+    lastTip = id;
+  });
   const messages = $derived.by(() => {
     const all: string[] = [];
     if (chord && shape) all.push(`${chordName} chord: play the notes together.`);
@@ -151,7 +201,10 @@
   };
   let panel = $state<Panel | null>(null);
   const toggles = $state<Partial<Record<Panel, HTMLElement>>>({});
-  const toggle = (name: Panel) => (panel = panel === name ? null : name);
+  function toggle(name: Panel) {
+    panel = panel === name ? null : name;
+    notesOn = false;
+  }
   function closePanel() {
     if (panel) toggles[panel]?.focus();
     panel = null;
@@ -216,13 +269,24 @@
 {/snippet}
 
 <div class="app" class:open={panel}>
-  <header><div class="logo">Guitar Smash</div></header>
+  <header>
+    <div class="logo">Guitar Smash</div>
+    {#if !headerHidden}
+      <button type="button" class="round" aria-label="Help" bind:this={helpButton} onclick={() => (helpOpen = true)}>?</button>
+    {/if}
+  </header>
 
   <main>
     <p class="message" aria-live="polite">
       {#if comparison}{comparison.text}{/if}
       {#if messages}<span class="extra">{messages}</span>{/if}
     </p>
+    {#if tip}
+      <div class="tip">
+        <p><b>Tip:</b> {tip.text}</p>
+        <button type="button" onclick={() => remember(() => seen.tips.push(tip.id))}>Got it</button>
+      </div>
+    {/if}
     <div class="slot" bind:clientHeight={boardSpace}>
       <Fretboard
         {notes}
@@ -287,41 +351,56 @@
   </nav>
 
   <section id="panel" class="panel" aria-label={panel && PANEL_NAMES[panel]} hidden={!panel}>
+    {#if panel}
+      <div class="panel-head">
+        <h2>{PANEL_NAMES[panel]}</h2>
+        <button type="button" class="about" aria-pressed={notesOn} onclick={() => (notesOn = !notesOn)}>
+          <span class="i" aria-hidden="true">i</span> About these
+        </button>
+      </div>
+    {/if}
     {#if panel === 'scale'}
-      <div class="pickers">
-        <label>
-          Key
-          <select bind:value={view.key} onchange={reset}>
-            {#each KEYS as k (k)}<option value={k}>{keyLabel(k)}</option>{/each}
-          </select>
-        </label>
-        <label>
-          Scale
-          <select bind:value={view.scale} onchange={reset}>
-            <option value="modes">Full scale (modes)</option>
-            {#each OTHER_SCALES as type (type)}
-              <option value={type}>{type[0]!.toUpperCase() + type.slice(1)}</option>
-            {/each}
-          </select>
-        </label>
+      <div class="group">
+        {#if notesText}<p class="note">{notesText.scale.pickers}</p>{/if}
+        <div class="pickers">
+          <label>
+            Key
+            <select bind:value={view.key} onchange={reset}>
+              {#each KEYS as k (k)}<option value={k}>{keyLabel(k)}</option>{/each}
+            </select>
+          </label>
+          <label>
+            Scale
+            <select bind:value={view.scale} onchange={reset}>
+              <option value="modes">Full scale (modes)</option>
+              {#each OTHER_SCALES as type (type)}
+                <option value={type}>{type[0]!.toUpperCase() + type.slice(1)}</option>
+              {/each}
+            </select>
+          </label>
+        </div>
       </div>
       {#if modal}
-        <div class="modes" role="group" aria-label="Mode">
-          {#each MODES as m (m)}
-            {@const parent = view.keep === 'root' ? keyForRoot(scale.root.chroma, m) : view.key}
-            {@const option = modeOfKey(parent, m)}
-            <button type="button" aria-pressed={m === view.mode} onclick={() => chooseMode(m)}>
-              {m}
-              <span>
-                {view.keep === 'root'
-                  ? `Key of ${pretty(parent)}`
-                  : `${pretty(option.root.name)}, fret ${defaultStartFret(option)}`}
-              </span>
-            </button>
-          {/each}
+        <div class="group">
+          {#if notesText}<p class="note">{notesText.scale.mode}</p>{/if}
+          <div class="modes" role="group" aria-label="Mode">
+            {#each MODES as m (m)}
+              {@const parent = view.keep === 'root' ? keyForRoot(scale.root.chroma, m) : view.key}
+              {@const option = modeOfKey(parent, m)}
+              <button type="button" aria-pressed={m === view.mode} onclick={() => chooseMode(m)}>
+                {m}
+                <span>
+                  {view.keep === 'root'
+                    ? `Key of ${pretty(parent)}`
+                    : `${pretty(option.root.name)}, fret ${defaultStartFret(option)}`}
+                </span>
+              </button>
+            {/each}
+          </div>
         </div>
         <Choice
           legend="When changing mode"
+          note={notesText?.scale.keep}
           options={[
             { value: 'key', label: 'Keep the key' },
             { value: 'root', label: `Keep ${pretty(scale.root.name)} as root` },
@@ -333,25 +412,29 @@
           }}
         />
       {:else}
-        <div class="modes" role="group" aria-label="Position">
-          {#each boxNotes as note, i (note.name)}
-            <button
-              type="button"
-              aria-pressed={view.box === i + 1}
-              onclick={() => {
-                view.box = i + 1;
-                view.start = null;
-              }}
-            >
-              Position {i + 1}
-              <span>{pretty(note.name)}, fret {defaultStartFret(scale, note)}</span>
-            </button>
-          {/each}
+        <div class="group">
+          {#if notesText}<p class="note">{notesText.scale.position}</p>{/if}
+          <div class="modes" role="group" aria-label="Position">
+            {#each boxNotes as note, i (note.name)}
+              <button
+                type="button"
+                aria-pressed={view.box === i + 1}
+                onclick={() => {
+                  view.box = i + 1;
+                  view.start = null;
+                }}
+              >
+                Position {i + 1}
+                <span>{pretty(note.name)}, fret {defaultStartFret(scale, note)}</span>
+              </button>
+            {/each}
+          </div>
         </div>
       {/if}
       {#if usesPosition}
         <Choice
           legend="Place on neck"
+          note={notesText?.scale.place}
           options={startsFor(view).map((value) => ({ value, label: fretName(value) }))}
           value={start}
           onchoose={(v) => {
@@ -361,25 +444,29 @@
         />
       {/if}
     {:else if panel === 'chords'}
-      <div class="modes chords" role="group" aria-label="Chord">
-        <button
-          type="button"
-          aria-pressed={!chord}
-          onclick={() => {
-            view.chord = null;
-            view.shape = null;
-          }}
-        >
-          No chord
-        </button>
-        {#each chords as c, i (c.name)}
-          <button type="button" aria-pressed={view.chord === i} onclick={() => chooseChord(i)}>
-            {pretty(c.name)}
+      <div class="group">
+        {#if notesText}<p class="note">{notesText.chords.chord}</p>{/if}
+        <div class="modes chords" role="group" aria-label="Chord">
+          <button
+            type="button"
+            aria-pressed={!chord}
+            onclick={() => {
+              view.chord = null;
+              view.shape = null;
+            }}
+          >
+            No chord
           </button>
-        {/each}
+          {#each chords as c, i (c.name)}
+            <button type="button" aria-pressed={view.chord === i} onclick={() => chooseChord(i)}>
+              {pretty(c.name)}
+            </button>
+          {/each}
+        </div>
       </div>
       <Choice
         legend="Play as"
+        note={notesText?.chords.play}
         options={[
           { value: 'arpeggio', label: 'Arpeggio' },
           { value: 'shape', label: 'Chord shape' },
@@ -389,6 +476,7 @@
       />
       <Choice
         legend="Notes in each chord"
+        note={notesText?.chords.notes}
         options={[
           { value: 'three', label: 'Three' },
           { value: 'four', label: 'Four (7ths)' },
@@ -402,6 +490,7 @@
       {#if chord && shape}
         <Choice
           legend="Shape, by its lowest note"
+          note={notesText?.chords.shape}
           options={shapesFor(chord).map((s) => ({
             value: s.id,
             label: `${STRING_NAMES[s.rootString]} ${s.rootFret || 'open'}${s.id.endsWith('o') ? ' (open)' : ''}`,
@@ -412,6 +501,7 @@
       {:else if usesPosition}
         <Choice
           legend="Arpeggio fingering"
+          note={notesText?.chords.fingering}
           options={[
             { value: 'compact', label: 'Compact' },
             { value: 'scale', label: 'Follow the scale' },
@@ -421,6 +511,7 @@
         />
         <Choice
           legend="Playing order"
+          note={notesText?.chords.order}
           options={[
             { value: 'on', label: 'Numbered' },
             { value: 'off', label: 'Off' },
@@ -430,8 +521,16 @@
         />
       {/if}
     {:else if panel === 'view'}
+      {#if headerHidden}
+        <fieldset>
+          <legend>Help</legend>
+          {#if notesText}<p class="note">{notesText.view.help}</p>{/if}
+          <div class="row"><button type="button" onclick={() => (helpOpen = true)}>Tour and help</button></div>
+        </fieldset>
+      {/if}
       <fieldset>
         <legend>Highlight</legend>
+        {#if notesText}<p class="note">{notesText.view.highlight}</p>{/if}
         <div class="row">
           {#each ROLES as { role, label } (role)}
             <button
@@ -447,6 +546,7 @@
       </fieldset>
       <Choice
         legend="Labels"
+        note={notesText?.view.labels}
         options={[
           { value: 'names', label: 'Notes' },
           { value: 'intervals', label: 'Intervals' },
@@ -457,6 +557,7 @@
       />
       <Choice
         legend="Show"
+        note={notesText?.view.show}
         options={[
           { value: 'faded', label: 'Position in key' },
           { value: 'only', label: 'Position only' },
@@ -468,6 +569,7 @@
       />
       <Choice
         legend="Guitar"
+        note={notesText?.view.guitar}
         options={[
           { value: 'right', label: 'Right-handed' },
           { value: 'left', label: 'Left-handed' },
@@ -480,6 +582,7 @@
       />
       <fieldset>
         <legend>Share this view</legend>
+        {#if notesText}<p class="note">{notesText.view.share}</p>{/if}
         <div class="row">
           <button type="button" onclick={copyLink}>Copy link</button>
           <span class="shared" role="status">{shared === 'copied' ? 'Link copied' : ''}</span>
@@ -494,3 +597,26 @@
     {/if}
   </section>
 </div>
+
+{#if !seen.welcomed}
+  <dialog
+    class="welcome"
+    aria-labelledby="welcome-title"
+    {@attach (d: HTMLDialogElement) => d.showModal()}
+    onclose={() => remember(() => (seen.welcomed = true))}
+  >
+    <h2 id="welcome-title">Welcome to Guitar Smash</h2>
+    <p>See scales, modes, chords and arpeggios on the neck of your guitar, in any key.</p>
+    <form method="dialog" class="actions">
+      <button class="primary" value="tour" onclick={startTour}>Show me around</button>
+      <button>Just explore</button>
+    </form>
+    <p class="small">You can take the tour later from <b>?</b> at the top{headerHidden ? ', or in View' : ''}.</p>
+  </dialog>
+{/if}
+{#if helpOpen}
+  <HelpSheet ontour={startTour} onclose={() => (helpOpen = false)} />
+{/if}
+{#if touring}
+  <Tour steps={tourSteps} onclose={() => (touring = false)} />
+{/if}

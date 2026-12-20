@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, returning, test } from './fixtures';
 import { choose, inPanel, open, pressScale, pressView, title } from './helpers';
 
 test('reopens where the learner left off', async ({ page }) => {
@@ -39,12 +39,14 @@ test('opens the same view from a copied link', async ({ page, browser, context, 
   await expect(page.getByText('Link copied')).toBeVisible();
   const link = await page.evaluate(() => navigator.clipboard.readText());
 
-  const other = await browser.newPage();
+  const otherContext = await browser.newContext();
+  await returning(otherContext);
+  const other = await otherContext.newPage();
   await other.goto(link);
   await expect(title(other)).toHaveText('A♯ Phrygian');
   await open(other, 'view');
   await expect(inPanel(other, 'Position only')).toHaveAttribute('aria-pressed', 'true');
-  await other.close();
+  await otherContext.close();
 });
 
 test('looking at a link does not replace the saved view', async ({ page }) => {
@@ -74,6 +76,8 @@ test('works when storage and the clipboard are blocked', async ({ page }) => {
     Object.defineProperty(navigator, 'clipboard', { value: undefined });
   });
   await page.goto('/');
+  // Nothing can be remembered, so the welcome appears on every visit.
+  await page.getByRole('button', { name: 'Just explore' }).click();
   await pressScale(page, /Ionian/);
   await expect(title(page)).toHaveText('G Ionian');
   await pressView(page, 'Copy link');

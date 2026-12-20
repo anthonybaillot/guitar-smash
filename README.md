@@ -27,6 +27,11 @@ Free, with nothing to install and no account. Works on computers, tablets and ph
 - Flip the neck with the left-handed view.
 - Copy a link to share exactly what you're looking at.
 
+**Find your way around**
+- Take a short tour on your first visit, or skip it and explore.
+- Tap **?** any time for the tour, what the colours and shapes mean, and a glossary.
+- Tap **About these** in any panel for a note on each control.
+
 ## Entirely in your browser
 
 Guitar Smash is a set of static files. All the music theory is worked out on your device, with no server behind it. There are no ads or tracking, and your settings stay in your browser.

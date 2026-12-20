@@ -1,6 +1,6 @@
 # ADR-0013: Help that stays out of the way
 
-- **Status:** Proposed, until the learner approves the [mock-up](../mockups/help.html)
+- **Status:** Accepted. The learner approved the [mock-up](../mockups/help.html) on 2026-12-20.
 - **Date:** 2026-12-20
 
 ## Context
@@ -9,10 +9,10 @@ After release 2, the learner found that a first-time user could miss much of wha
 ## Decision
 - Offer a tour on the first visit, on one card that can be declined. The tour has no more than six steps, points at the real controls and can be skipped at any point.
 - Give help one permanent home: a button in the header, or at the top of the View panel when the header is hidden.
-- Give each panel an (i) button that shows short notes inside the panel, so the fretboard stays in view.
-- Show one-time tips in the existing message line, never in pop-ups.
+- Give each panel an "About these" button, with an (i) symbol, that shows short notes. The learner pointed out that (i) alone may not say "information" to everyone. inside the panel, so the fretboard stays in view.
+- Show tips in the existing message line, never in pop-ups. Each stays until dismissed or no longer relevant, then never returns.
 - Keep all help text in one module, next to the names of the controls it describes, and test that every control has some.
-- Remember on the device what has been seen, never in links.
+- Remember on the device what has been seen, never in links. Use native dialogs for the welcome, tour and help, so focus and Escape work as people expect.
 - Make every new or changed control include its help text before its task is done.
 
 ## Alternatives considered

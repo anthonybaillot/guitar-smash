@@ -22,4 +22,5 @@ Progress is tracked in the [checklist](../checklist.md). Full acceptance criteri
 | R2-12 | Learner review | US-08, US-10, US-11, US-21 | The learner has used it in practice, and feedback is added to the backlog | R2-11 |
 
 ## Notes
-- R2-11: all criteria pass in Chromium. Edge, Firefox and WebKit follow in the first GitHub run after this change.
+- R2-11: all criteria passed in Chromium, Edge, Firefox and WebKit on GitHub (run for commit e397fac).
+- Learner feedback: compact arpeggios (added as R2-13), an easier way to switch chords off ("No chord"), and first-use help, which became R3-11 and US-22.

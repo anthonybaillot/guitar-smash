@@ -163,11 +163,12 @@ As a new learner, I want to find out what the app can do and what it shows, so t
 - The tour points at the real fretboard and controls, has no more than six steps, and can be skipped, stepped back or closed with Escape at any point.
 - The first tour step explains the colours and shapes, and the last shows where help lives.
 - A help button is always in the same place. It replays the tour, explains the colours and shapes, and defines words such as mode, position, interval and arpeggio. On a phone held sideways, help is at the top of the View panel.
-- Each panel has an (i) button that shows a short note under each group of controls, inside the panel. The fretboard stays in view, and the notes are hidden again next time the panel opens.
-- A tip appears in the message line the first time a feature is used. Each tip appears once, can be dismissed, and never covers the fretboard or controls.
+- Each panel has an "About these" button that shows a short note under each group of controls, inside the panel. The fretboard stays in view, and the notes are hidden again next time the panel opens.
+- A tip appears in the message line the first time a feature is used. It stays until I dismiss it or stop using that feature, then never appears again. Tips never cover the fretboard or controls.
 - Help works with a keyboard and screen readers, and avoids animation for people who prefer less motion.
 - Every control has help text, and new features add theirs before they are complete.
-- When the app has been used before, help adds nothing to the screen except the help button and the (i) buttons.
+- When the app has been used before, help adds nothing to the screen except the help button and the "About these" buttons.
+- If the device cannot remember anything, the welcome appears on each visit and everything else still works.
 
 ### US-12 Hear notes and scales
 As a learner, I want to hear what I see, so that I can connect shapes to sounds.

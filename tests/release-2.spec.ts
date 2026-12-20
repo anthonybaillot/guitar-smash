@@ -1,5 +1,6 @@
 // Acceptance criteria for US-08, US-10, US-11 and the arrows in US-21.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+import type { Page } from '@playwright/test';
 import { choose, inPanel, open, pressChords, pressScale, pressView, title } from './helpers';
 
 test.beforeEach(async ({ page }) => {

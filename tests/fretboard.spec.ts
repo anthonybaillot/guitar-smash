@@ -1,5 +1,6 @@
 // Acceptance criteria for US-01, US-03, US-04, US-05 and US-07 that concern the drawing itself.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+import type { Page } from '@playwright/test';
 import { choose, inPanel, open, pressScale, pressView } from './helpers';
 
 const box = async (page: Page, selector: string, nth = 0) =>

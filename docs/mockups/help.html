@@ -115,7 +115,7 @@ const TOUR=[
  {t:'name',h:'What you are looking at',p:'This shows the mode or scale. Tap it to change the key, mode or scale.',place:'above'},
  {t:'chords',h:'Chords and arpeggios',p:'See the chords in the key, as arpeggios or as shapes to play.',place:'above'},
  {t:'view',h:'Make it yours',p:'Change labels and colours, show the whole neck, or switch to a left-handed guitar.',place:'above'},
- {t:'help',h:'Help is always here',p:'Tap ? to replay this tour, check what the colours mean, or look up a word. Each panel also has its own (i).',place:'below'},
+ {t:'help',h:'Help is always here',p:'Tap ? to replay this tour, check what the colours mean, or look up a word. Each panel also has its own information: tap About these.',place:'below'},
 ];
 
 const EXPLAIN={
@@ -224,7 +224,7 @@ function placeSpot(){
  if(s.place==='bottom')bu.style.bottom='12px'; else if(s.place==='below')bu.style.top=(y+h+14)+'px'; else bu.style.bottom=(el.offsetHeight-y+14)+'px';
 }
 function sheetHtml(){
- return `<div class="scrim" style="align-items:stretch"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="s-h"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="s-h">Help</h2>${b('✕','class="close" aria-label="Close help" data-a="closesheet"')}</div>${b('Take the tour again','class="primary tourbtn" data-a="tour"')}<h3>What the shapes mean</h3>${LEGEND}<h3>Words explained</h3><dl><dt>Mode</dt><dd>A scale that starts on a different note of the same key, such as E Aeolian in G major.</dd><dt>Position</dt><dd>A group of notes you can play without moving your hand far, here three per string.</dd><dt>Interval</dt><dd>How far a note is from the root. ♭3 is a minor 3rd.</dd><dt>Arpeggio</dt><dd>The notes of a chord played one at a time.</dd><dt>7th chord</dt><dd>A chord with a fourth note added, seven notes up the scale from the root.</dd></dl><h3>In each panel</h3><p style="font-size:14px;margin:0">Tap <b>(i)</b> at the top of a panel for a note on each of its controls.</p></div>`;
+ return `<div class="scrim" style="align-items:stretch"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="s-h"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="s-h">Help</h2>${b('✕','class="close" aria-label="Close help" data-a="closesheet"')}</div>${b('Take the tour again','class="primary tourbtn" data-a="tour"')}<h3>What the shapes mean</h3>${LEGEND}<h3>Words explained</h3><dl><dt>Mode</dt><dd>A scale that starts on a different note of the same key, such as E Aeolian in G major.</dd><dt>Position</dt><dd>A group of notes you can play without moving your hand far, here three per string.</dd><dt>Interval</dt><dd>How far a note is from the root. ♭3 is a minor 3rd.</dd><dt>Arpeggio</dt><dd>The notes of a chord played one at a time.</dd><dt>7th chord</dt><dd>A chord with a fourth note added, seven notes up the scale from the root.</dd></dl><h3>In each panel</h3><p style="font-size:14px;margin:0">Tap <b>About these</b> at the top of a panel for a note on each of its controls.</p></div>`;
 }
 document.addEventListener('click',(e)=>{
  const m=e.target.closest('[data-m]'); if(m){MOMENTS[+m.dataset.m][1]();render();return}

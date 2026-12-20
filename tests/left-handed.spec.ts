@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+import type { Page } from '@playwright/test';
 import { inPanel, open, pressScale, pressView, title } from './helpers';
 
 const middle = async (page: Page, selector: string) => {
