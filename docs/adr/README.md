@@ -17,6 +17,7 @@ Each significant technical decision has its own numbered file.
 | [0011](0011-chord-shapes-from-templates.md) | Chord shapes from standard templates | Accepted |
 | [0012](0012-compact-arpeggios.md) | Compact arpeggio fingering by default | Accepted |
 | [0013](0013-help-that-stays-out-of-the-way.md) | Help that stays out of the way | Accepted |
+| [0014](0014-mit-licence.md) | MIT licence | Accepted |
 
 ## Adding a record
 

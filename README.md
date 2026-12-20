@@ -74,3 +74,9 @@ Every push to `main` is tested in Chromium, Edge, Firefox and WebKit (Safari's e
 - [User journey](docs/user-journey.md) and [user stories](docs/user-stories.md)
 - [Progress checklist](docs/checklist.md)
 - [Architectural decisions](docs/adr/README.md)
+
+## Licence
+
+Guitar Smash is free to use, copy, change and share under the [MIT licence](LICENSE). If you reuse the code, keep the copyright notice and licence with it.
+
+Copyright (c) 2026 Anthony Baillot
