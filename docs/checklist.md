@@ -13,7 +13,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 |---|---|---|
 | Before development | 7 | 7 |
 | [Release 1: see a scale](backlog/release-1.md) | 19 | 19 |
-| [Release 2: connect the neck](backlog/release-2.md) | 13 | 14 |
+| [Release 2: connect the neck](backlog/release-2.md) | 14 | 14 |
 | [Release 3: hear it](backlog/release-3.md) | 1 | 11 |
 | [Release 4: listen to me](backlog/release-4.md) | 1 | 10 |
 | [Release 5: practise and test](backlog/release-5.md) | 0 | 9 |
@@ -71,7 +71,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 - [x] **R2-10** Include the new settings in saved views and links (US-06)
 - [x] **R2-13** Add compact arpeggio fingering (US-11)
 - [x] **R2-11** Test the release (US-08, US-10, US-11, US-21)
-- [ ] **R2-12** Learner review (US-08, US-10, US-11, US-21)
+- [x] **R2-12** Learner review (US-08, US-10, US-11, US-21)
 
 ## Release 3: hear it
 
