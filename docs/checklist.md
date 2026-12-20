@@ -14,7 +14,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 | Before development | 7 | 7 |
 | [Release 1: see a scale](backlog/release-1.md) | 19 | 19 |
 | [Release 2: connect the neck](backlog/release-2.md) | 12 | 14 |
-| [Release 3: hear it](backlog/release-3.md) | 0 | 10 |
+| [Release 3: hear it](backlog/release-3.md) | 0 | 11 |
 | [Release 4: listen to me](backlog/release-4.md) | 1 | 10 |
 | [Release 5: practise and test](backlog/release-5.md) | 0 | 9 |
 | [Release 6: recognise chords (stretch)](backlog/release-6.md) | 0 | 7 |
@@ -77,6 +77,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 
 [Backlog](backlog/release-3.md)
 
+- [ ] **R3-11** Add first-use help: welcome, tour, help button, panel notes and tips (US-22)
 - [ ] **R3-01** Choose how guitar sounds are made and build the sound module (US-12)
 - [ ] **R3-02** Play a note when tapped (US-12)
 - [ ] **R3-03** Build accurate beat timing (US-12, US-13)
@@ -85,8 +86,8 @@ A release is complete when its learner review is ticked, and only the learner ti
 - [ ] **R3-06** Make scale playback follow the metronome (US-13)
 - [ ] **R3-07** Add gradual tempo increases (US-13)
 - [ ] **R3-08** Add the drone (US-14)
-- [ ] **R3-09** Test the release (US-12 to US-14)
-- [ ] **R3-10** Learner review (US-12 to US-14)
+- [ ] **R3-09** Test the release (US-12 to US-14, US-22)
+- [ ] **R3-10** Learner review (US-12 to US-14, US-22)
 
 ## Release 4: listen to me
 

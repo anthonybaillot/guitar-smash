@@ -30,6 +30,7 @@ Tasks for each release are in the [backlog](backlog/), and progress is in the
 | US-19 | See the chord I am playing | 6 (stretch) |
 | US-20 | Use other tunings and a capo | Later |
 | US-21 | Use a left-handed guitar | 2 |
+| US-22 | Get help when I need it | 3 |
 
 ## Release 1: see a scale
 
@@ -154,6 +155,19 @@ As a left-handed learner, I want the fretboard mirrored, so that it matches my g
 - It works in every view, and the arrows still point the way the position will move.
 
 ## Release 3: hear it
+
+### US-22 Get help when I need it
+As a new learner, I want to find out what the app can do and what it shows, so that I can use all of it without help from anyone else.
+
+- On my first visit, one card offers a short tour or lets me explore. Choosing either means it never appears again by itself.
+- The tour points at the real fretboard and controls, has no more than six steps, and can be skipped, stepped back or closed with Escape at any point.
+- The first tour step explains the colours and shapes, and the last shows where help lives.
+- A help button is always in the same place. It replays the tour, explains the colours and shapes, and defines words such as mode, position, interval and arpeggio. On a phone held sideways, help is at the top of the View panel.
+- Each panel has an (i) button that shows a short note under each group of controls, inside the panel. The fretboard stays in view, and the notes are hidden again next time the panel opens.
+- A tip appears in the message line the first time a feature is used. Each tip appears once, can be dismissed, and never covers the fretboard or controls.
+- Help works with a keyboard and screen readers, and avoids animation for people who prefer less motion.
+- Every control has help text, and new features add theirs before they are complete.
+- When the app has been used before, help adds nothing to the screen except the help button and the (i) buttons.
 
 ### US-12 Hear notes and scales
 As a learner, I want to hear what I see, so that I can connect shapes to sounds.

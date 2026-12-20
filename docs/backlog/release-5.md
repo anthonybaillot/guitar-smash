@@ -4,6 +4,8 @@
 
 Progress is tracked in the [checklist](../checklist.md). Full acceptance criteria are in the [user stories](../user-stories.md).
 
+Every task that adds or changes a control is only done when its help text is written or updated (US-22).
+
 | ID | Task | Stories | Done when | Depends on |
 |---|---|---|---|---|
 | R5-01 | Build the guided exercise logic | US-17 | Tests cover right notes, wrong notes, repeated notes and finishing | Release 4 |

@@ -4,6 +4,8 @@
 
 Progress is tracked in the [checklist](../checklist.md). Full acceptance criteria are in the [user stories](../user-stories.md).
 
+Every task that adds or changes a control is only done when its help text is written or updated (US-22).
+
 | ID | Task | Stories | Done when | Depends on |
 |---|---|---|---|---|
 | R6-01 | Gather chord recordings and agree an accuracy target | US-19 | Recordings cover each chord in at least two keys, through a clean and a distorted amp | Release 4 |

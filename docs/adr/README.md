@@ -16,6 +16,7 @@ Each significant technical decision has its own numbered file.
 | [0010](0010-small-custom-service-worker.md) | Small custom service worker for offline use | Accepted |
 | [0011](0011-chord-shapes-from-templates.md) | Chord shapes from standard templates | Accepted |
 | [0012](0012-compact-arpeggios.md) | Compact arpeggio fingering by default | Accepted |
+| [0013](0013-help-that-stays-out-of-the-way.md) | Help that stays out of the way | Proposed |
 
 ## Adding a record
 

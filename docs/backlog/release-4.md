@@ -4,6 +4,8 @@
 
 Progress is tracked in the [checklist](../checklist.md). Full acceptance criteria are in the [user stories](../user-stories.md).
 
+Every task that adds or changes a control is only done when its help text is written or updated (US-22).
+
 | ID | Task | Stories | Done when | Depends on |
 |---|---|---|---|---|
 | R4-01 | Settle the listening approach using the trial results | US-15, US-16 | [ADR-0008](../adr/0008-on-device-microphone-analysis.md) is accepted or replaced, and the 150 ms target is confirmed or revised | R1-16 |
