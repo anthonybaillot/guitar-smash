@@ -63,6 +63,14 @@
       status = 'Finished.';
     });
     details = sound.describe();
+    timers.push(
+      setTimeout(() => {
+        if (!sound.running) {
+          error =
+            "Your browser hasn't started sound. Check that a speaker or headphones are connected, then try again.";
+        }
+      }, START_MS),
+    );
   }
 
   // Kept up to date while open: browsers can take a moment to start sound, or pause it later.
