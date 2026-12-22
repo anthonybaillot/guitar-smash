@@ -80,3 +80,5 @@ Every push to `main` is tested in Chromium, Edge, Firefox and WebKit (Safari's e
 Guitar Smash is free to use, copy, change and share under the [MIT licence](LICENSE). If you reuse the code, keep the copyright notice and licence with it.
 
 Copyright (c) 2026 Anthony Baillot
+
+The recorded guitar notes come from the FluidR3 GM sound library by Frank Wen, also under the MIT licence ([notice](public/sounds/LICENSE-FluidR3.txt)).

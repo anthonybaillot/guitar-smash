@@ -1,0 +1,92 @@
+[
+  {
+    "file": "guitar-40.wav",
+    "root": 40,
+    "low": 0,
+    "high": 44,
+    "tune": -23,
+    "loopStart": 1.60231,
+    "loopEnd": 1.62626
+  },
+  {
+    "file": "guitar-45.wav",
+    "root": 45,
+    "low": 45,
+    "high": 49,
+    "tune": -15,
+    "loopStart": 1.86023,
+    "loopEnd": 1.87828
+  },
+  {
+    "file": "guitar-50.wav",
+    "root": 50,
+    "low": 50,
+    "high": 54,
+    "tune": -12,
+    "loopStart": 1.73492,
+    "loopEnd": 1.78231
+  },
+  {
+    "file": "guitar-55.wav",
+    "root": 55,
+    "low": 55,
+    "high": 58,
+    "tune": -13,
+    "loopStart": 3.902,
+    "loopEnd": 3.958
+  },
+  {
+    "file": "guitar-59.wav",
+    "root": 59,
+    "low": 59,
+    "high": 63,
+    "tune": -15,
+    "loopStart": 1.61406,
+    "loopEnd": 1.6502
+  },
+  {
+    "file": "guitar-64.wav",
+    "root": 64,
+    "low": 64,
+    "high": 65,
+    "tune": -13,
+    "loopStart": 0.9693,
+    "loopEnd": 0.98435
+  },
+  {
+    "file": "guitar-69.wav",
+    "root": 69,
+    "low": 66,
+    "high": 69,
+    "tune": -13,
+    "loopStart": 0.96077,
+    "loopEnd": 0.98558
+  },
+  {
+    "file": "guitar-71.wav",
+    "root": 71,
+    "low": 70,
+    "high": 71,
+    "tune": -12,
+    "loopStart": 1.04145,
+    "loopEnd": 1.05351
+  },
+  {
+    "file": "guitar-76.wav",
+    "root": 76,
+    "low": 72,
+    "high": 76,
+    "tune": -8,
+    "loopStart": 1.26494,
+    "loopEnd": 1.29061
+  },
+  {
+    "file": "guitar-79.wav",
+    "root": 79,
+    "low": 77,
+    "high": 127,
+    "tune": -9,
+    "loopStart": 1.29193,
+    "loopEnd": 1.30336
+  }
+]

@@ -18,6 +18,7 @@ Each significant technical decision has its own numbered file.
 | [0012](0012-compact-arpeggios.md) | Compact arpeggio fingering by default | Accepted |
 | [0013](0013-help-that-stays-out-of-the-way.md) | Help that stays out of the way | Accepted |
 | [0014](0014-mit-licence.md) | MIT licence | Accepted |
+| [0015](0015-guitar-sound.md) | How guitar sounds are made | Proposed |
 
 ## Adding a record
 
