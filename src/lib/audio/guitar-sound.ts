@@ -81,6 +81,11 @@ export class GuitarSound {
     return context;
   }
 
+  /** False until the browser has actually started sound, which needs a speaker or headphones. */
+  get running(): boolean {
+    return this.context?.state === 'running';
+  }
+
   /** The audio clock, in seconds. */
   now(): number {
     return this.context?.currentTime ?? 0;

@@ -20,7 +20,7 @@ const details = async (page: Page) => {
   return page.locator('pre');
 };
 
-test('plays the recorded guitar once its notes have downloaded', async ({ page }) => {
+test('plays the recorded guitar once its notes have downloaded', async ({ page, browserName }) => {
   desktopOnly();
   const problems = await open(page);
   await page.getByRole('button', { name: 'E minor scale, fret 12' }).click();
@@ -28,7 +28,14 @@ test('plays the recorded guitar once its notes have downloaded', async ({ page }
     timeout: 15_000,
   });
   await expect(await details(page)).toContainText('Recordings: 10 of 10');
-  await expect(page.locator('pre')).toContainText('State: running');
+  if (browserName === 'firefox') {
+    // Firefox only starts sound with a speaker or headphones, and test machines have neither.
+    await expect(page.getByRole('alert')).toContainText("Your browser hasn't started sound");
+  } else {
+    await expect(page.locator('pre')).toContainText('State: running');
+    await page.waitForTimeout(2000); // past the page's check that sound has started
+    await expect(page.getByRole('alert')).toBeHidden();
+  }
   await page.getByRole('button', { name: 'Stop' }).click();
   await expect(status(page)).toHaveText('Stopped.');
   expect(problems).toEqual([]);

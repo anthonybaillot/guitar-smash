@@ -6,6 +6,8 @@
 
   const BPM = 120;
   const GAP = 1.2;
+  /** How long to wait for the browser to start sound before saying so. */
+  const START_MS = 1500;
   const NAMES: Record<Voice, string> = { recorded: 'recorded guitar', generated: 'generated guitar' };
 
   const sound = new GuitarSound();
@@ -62,6 +64,15 @@
     });
     details = sound.describe();
   }
+
+  // Kept up to date while open: browsers can take a moment to start sound, or pause it later.
+  let detailsOpen = $state(false);
+  $effect(() => {
+    if (!detailsOpen) return;
+    details = sound.describe();
+    const timer = setInterval(() => (details = sound.describe()), 250);
+    return () => clearInterval(timer);
+  });
 
   /** Runs `then` when the audio clock reaches `at`. */
   function after(at: number, then: () => void) {
@@ -139,7 +150,7 @@
     <li>On iPhone: does it play with the silent switch on, and through headphones?</li>
   </ul>
 
-  <details>
+  <details bind:open={detailsOpen}>
     <summary>Technical details</summary>
     <pre>{details || 'Play something first.'}</pre>
   </details>
