@@ -8,7 +8,7 @@ Every task that adds or changes a control is only done when its help text is wri
 
 | ID | Task | Stories | Done when | Depends on |
 |---|---|---|---|---|
-| R6-01 | Gather chord recordings and agree an accuracy target | US-19 | Recordings cover each chord in at least two keys, through a clean and a distorted amp | Release 4 |
+| R6-01 | Gather chord recordings and agree an accuracy target | US-19 | Recordings cover each chord in at least two keys, through a clean and a distorted amp | Release 3 |
 | R6-02 | Trial chord detection | US-19 | Results are measured against the target, and the approach or a decision to stop is recorded in an ADR | R6-01 |
 | R6-03 | Match the sound to chords in the selected key | US-19 | The agreed accuracy target is met on recordings not used for tuning | R6-02 |
 | R6-04 | Show "not sure" for weak matches | US-19 | Noise, single notes and unclear chords do not produce a confident answer | R6-03 |

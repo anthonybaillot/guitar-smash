@@ -46,8 +46,8 @@ To open it like any other app, add it to your device:
 
 ## Coming next
 
-1. **Hear it:** play notes, scales and arpeggios, with a metronome and a drone to practise over.
-2. **Listen to me:** tune up, and see the notes you play light up on the neck using your device's microphone.
+1. **Listen to me:** tune up, and see the notes you play light up on the neck using your device's microphone.
+2. **Hear it:** play notes, scales and arpeggios, with a metronome and a drone to practise over.
 3. **Practise and test:** guided exercises and quizzes.
 
 See the [progress checklist](docs/checklist.md) for what's done and what's planned.

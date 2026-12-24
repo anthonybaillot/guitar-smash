@@ -20,11 +20,11 @@ Tasks for each release are in the [backlog](backlog/), and progress is in the
 | US-09 | Climb the neck with a diagonal pentatonic | Later |
 | US-10 | See the chords in the key | 2 |
 | US-11 | See arpeggios | 2 |
-| US-12 | Hear notes and scales | 3 |
-| US-13 | Practise with a metronome | 3 |
-| US-14 | Play over a drone | 3 |
-| US-15 | Tune my guitar | 4 |
-| US-16 | See the note I am playing | 4 |
+| US-12 | Hear notes and scales | 4 |
+| US-13 | Practise with a metronome | 4 |
+| US-14 | Play over a drone | 4 |
+| US-15 | Tune my guitar | 3 |
+| US-16 | See the note I am playing | 3 |
 | US-17 | Follow guided practice | 5 |
 | US-18 | Test my knowledge | 5 |
 | US-19 | See the chord I am playing | 6 (stretch) |
@@ -154,7 +154,7 @@ As a left-handed learner, I want the fretboard mirrored, so that it matches my g
 - The choice is remembered on that device, and is not part of shared links. Opening a right-handed player's link keeps my left-handed view.
 - It works in every view, and the arrows still point the way the position will move.
 
-## Release 3: hear it
+## Release 3: listen to me
 
 ### US-22 Get help when I need it
 As a new learner, I want to find out what the app can do and what it shows, so that I can use all of it without help from anyone else.
@@ -169,6 +169,25 @@ As a new learner, I want to find out what the app can do and what it shows, so t
 - Every control has help text, and new features add theirs before they are complete.
 - When the app has been used before, help adds nothing to the screen except the help button and the "About these" buttons.
 - If the device cannot remember anything, the welcome appears on each visit and everything else still works.
+
+### US-15 Tune my guitar
+As a learner, I want a tuner, so that what I play matches what I see.
+
+- The app shows the nearest note and whether it is flat, sharp or in tune.
+- Pitch is accurate to within 5 cents on all six open strings.
+
+### US-16 See the note I am playing
+As a learner, I want my notes highlighted live, so that I know whether I am playing the right ones.
+
+- The microphone starts only when I ask, and the app clearly shows when it is listening.
+- Audio is processed on the device and is never recorded or sent anywhere.
+- The note appears within 150 ms of being played, for at least 95% of notes. The trial in [ADR-0008](adr/0008-on-device-microphone-analysis.md) showed this is realistic.
+- If the note can be played in several places, the one in the current position is emphasised and other matches are fainter.
+- Notes outside the scale look different from notes inside it.
+- Silence and background noise do not highlight notes.
+- If permission is refused or the signal is too quiet, the app says what to do, and everything else still works.
+
+## Release 4: hear it
 
 ### US-12 Hear notes and scales
 As a learner, I want to hear what I see, so that I can connect shapes to sounds.
@@ -190,25 +209,6 @@ As a learner, I want a sustained root note or chord, so that I can hear the char
 
 - The drone follows the selected mode's root.
 - It has its own volume control and keeps playing while I change overlays.
-
-## Release 4: listen to me
-
-### US-15 Tune my guitar
-As a learner, I want a tuner, so that what I play matches what I see.
-
-- The app shows the nearest note and whether it is flat, sharp or in tune.
-- Pitch is accurate to within 5 cents on all six open strings.
-
-### US-16 See the note I am playing
-As a learner, I want my notes highlighted live, so that I know whether I am playing the right ones.
-
-- The microphone starts only when I ask, and the app clearly shows when it is listening.
-- Audio is processed on the device and is never recorded or sent anywhere.
-- The note appears within 150 ms of being played, for at least 95% of notes. The trial in [ADR-0008](adr/0008-on-device-microphone-analysis.md) showed this is realistic.
-- If the note can be played in several places, the one in the current position is emphasised and other matches are fainter.
-- Notes outside the scale look different from notes inside it.
-- Silence and background noise do not highlight notes.
-- If permission is refused or the signal is too quiet, the app says what to do, and everything else still works.
 
 ## Release 5: practise and test
 

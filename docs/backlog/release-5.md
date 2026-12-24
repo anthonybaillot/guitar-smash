@@ -8,7 +8,7 @@ Every task that adds or changes a control is only done when its help text is wri
 
 | ID | Task | Stories | Done when | Depends on |
 |---|---|---|---|---|
-| R5-01 | Build the guided exercise logic | US-17 | Tests cover right notes, wrong notes, repeated notes and finishing | Release 4 |
+| R5-01 | Build the guided exercise logic | US-17 | Tests cover right notes, wrong notes, repeated notes and finishing | Release 3 |
 | R5-02 | Add the guided practice screen | US-17 | It shows the next scale or arpeggio note and advances when that note is played | R5-01 |
 | R5-03 | Show results after an exercise | US-17 | Missed notes are shown on the fretboard | R5-02 |
 | R5-04 | Build the quiz logic and screen | US-18 | Questions can be limited to the current key and answered by tapping | Release 2 |
