@@ -4,10 +4,12 @@
   import HelpSheet from './lib/components/HelpSheet.svelte';
   import Tour from './lib/components/Tour.svelte';
   import { HELP_IN_VIEW, NOTES, readSeen, saveSeen, TIPS, TOUR, type Tip } from './lib/help';
+  import { Listener, TROUBLE } from './lib/listen.svelte';
   import NoteShape from './lib/components/NoteShape.svelte';
   import {
     chordOf,
     compactOf,
+    heardSpots,
     nameSpot,
     neighbourOf,
     notesToDraw,
@@ -18,7 +20,7 @@
     usualStart,
   } from './lib/board';
   import { chordsInKey, shapesFor } from './lib/music/chords';
-  import { STRING_NAMES } from './lib/music/guitar';
+  import { STANDARD_TUNING, STRING_NAMES } from './lib/music/guitar';
   import { defaultStartFret, mainNotes } from './lib/music/positions';
   import {
     KEYS,
@@ -26,6 +28,8 @@
     keyLabel,
     MODES,
     modeOfKey,
+    noteName,
+    octaveOf,
     OTHER_SCALES,
     pretty,
     type Mode,
@@ -101,8 +105,26 @@
 
   const chordName = $derived(chord && pretty(chord.name));
 
+  // Listening (US-15, US-16). The microphone only starts when asked.
+  const listener = new Listener();
+  const listening = $derived(listener.state === 'on');
+  const heard = $derived(listener.midi === null ? [] : heardSpots(view, notes, listener.midi));
+  const heardName = $derived(listener.midi === null ? '' : noteName(listener.midi, scale));
+  const heardOutside = $derived(heard.length > 0 && !heard[0]!.inScale);
+  const openString = $derived(listener.midi === null ? -1 : STANDARD_TUNING.indexOf(listener.midi));
+  const centsShown = $derived(Math.round(listener.cents));
+  const inTune = $derived(Math.abs(listener.cents) < 5);
+  const tunerText = $derived.by(() => {
+    if (listener.midi === null) return 'Play one string at a time.';
+    if (inTune) return 'In tune';
+    return centsShown < 0
+      ? `${-centsShown} cents flat: tighten the string`
+      : `${centsShown} cents sharp: loosen the string`;
+  });
+
   // A tip shows until it is dismissed or what it is about goes away, then never again.
   const tip = $derived.by((): { id: Tip; text: string } | null => {
+    if (listening && !seen.tips.includes('listen')) return { id: 'listen', text: TIPS.listen() };
     if (shape && !seen.tips.includes('shape')) return { id: 'shape', text: TIPS.shape() };
     if (chord && !shape && chordName && !seen.tips.includes('chord'))
       return { id: 'chord', text: TIPS.chord(chordName) };
@@ -193,11 +215,12 @@
     view.shape = null;
   }
 
-  type Panel = 'scale' | 'chords' | 'view';
+  type Panel = 'scale' | 'chords' | 'view' | 'listen';
   const PANEL_NAMES: Record<Panel, string> = {
     scale: 'Key and position',
     chords: 'Chords and arpeggios',
     view: 'View options',
+    listen: 'Listen',
   };
   let panel = $state<Panel | null>(null);
   const toggles = $state<Partial<Record<Panel, HTMLElement>>>({});
@@ -205,6 +228,11 @@
     panel = panel === name ? null : name;
     notesOn = false;
   }
+  // The tuner measures more precisely, which takes more work, only while it can be seen.
+  $effect(() => {
+    listener.tuning = panel === 'listen';
+  });
+
   function closePanel() {
     if (panel) toggles[panel]?.focus();
     panel = null;
@@ -261,6 +289,26 @@
   </svg>
 {/snippet}
 
+<!-- In the header, or in the bar on a phone held sideways, where the header is hidden. -->
+{#snippet listenToggle()}
+  <button
+    type="button"
+    class="listen"
+    class:on={listening}
+    bind:this={toggles.listen}
+    aria-label={listening ? 'Listen: microphone on' : 'Listen'}
+    aria-expanded={panel === 'listen'}
+    aria-controls="panel"
+    onclick={() => toggle('listen')}
+  >
+    <svg class="mic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+    <span class="label">Listen</span>
+  </button>
+{/snippet}
+
 {#snippet arrow(index: 0 | 1)}
   {@const { side, by, label } = arrows[index]!}
   <button type="button" class="step" aria-label={label} onclick={() => step(by)}>
@@ -272,11 +320,23 @@
   <header>
     <div class="logo">Guitar Smash</div>
     {#if !headerHidden}
-      <button type="button" class="round" aria-label="Help" bind:this={helpButton} onclick={() => (helpOpen = true)}>?</button>
+      <div class="tools">
+        {@render listenToggle()}
+        <button type="button" class="round" aria-label="Help" bind:this={helpButton} onclick={() => (helpOpen = true)}>?</button>
+      </div>
     {/if}
   </header>
 
   <main>
+    {#if listening}
+      <div class="listening">
+        <span class="dot" aria-hidden="true"></span>
+        <p>
+          Listening{#if heardName}: <b>{pretty(heardName)}</b>{heardOutside ? ', not in the scale' : ''}{/if}
+        </p>
+        <button type="button" aria-label="Stop listening" onclick={() => listener.stop()}>Stop</button>
+      </div>
+    {/if}
     <p class="message" aria-live="polite">
       {#if comparison}{comparison.text}{/if}
       {#if messages}<span class="extra">{messages}</span>{/if}
@@ -300,6 +360,8 @@
         changed={comparison?.changed ?? []}
         zoom={compact && (usesPosition || shape !== null)}
         maxHeight={boardSpace}
+        {heard}
+        {heardName}
       />
     </div>
   </main>
@@ -348,6 +410,7 @@
     >
       View {@render chevron(panel === 'view' ? 'down' : 'up')}
     </button>
+    {#if headerHidden}{@render listenToggle()}{/if}
   </nav>
 
   <section id="panel" class="panel" aria-label={panel && PANEL_NAMES[panel]} hidden={!panel}>
@@ -594,6 +657,62 @@
           {/if}
         </div>
       </fieldset>
+    {:else if panel === 'listen'}
+      <div class="group">
+        {#if notesText}<p class="note">{notesText.listen.microphone}</p>{/if}
+        <p class="privacy">Sound is analysed on this device. It is never recorded or sent anywhere.</p>
+        <div class="row">
+          {#if listener.state === 'off'}
+            <button type="button" class="primary" onclick={() => listener.start()}>Start listening</button>
+          {:else}
+            <button type="button" onclick={() => listener.stop()}>Stop listening</button>
+            {#if listening}
+              <meter class="level" aria-label="Sound level" min="0" max="1" low="0.25" high="0.95" optimum="0.6" value={listener.level}></meter>
+            {:else}
+              <span class="waiting">Starting…</span>
+            {/if}
+          {/if}
+        </div>
+        {#if listener.trouble}
+          <p class="problem" role="alert">{TROUBLE[listener.trouble]}</p>
+        {/if}
+        {#if listener.silent}
+          <div class="problem" role="alert">
+            <p>The microphone is on, but no sound is reaching the app.</p>
+            <button type="button" onclick={() => listener.resume()}>Start sound</button>
+            <p class="small">If that doesn't help, stop listening and start again. Details: {listener.details}</p>
+          </div>
+        {:else if listener.tooLoud}
+          <p class="problem" role="alert">Too loud: turn the amp down a little, or move this device further away.</p>
+        {:else if listener.quiet}
+          <p class="problem" role="status">
+            Nothing heard yet. Play a note, and if nothing lights up, move this device nearer the amp or turn the amp up.
+          </p>
+        {/if}
+      </div>
+      {#if listening}
+        <div class="group">
+          {#if notesText}<p class="note">{notesText.listen.tuner}</p>{/if}
+          <h3 class="group-title">Tuner</h3>
+          <div class="tuner" class:tuned={listener.midi !== null && inTune}>
+            <p class="tuned-note">
+              <span class="tuned-name">{#if listener.midi === null}–{:else}{pretty(heardName)}<sub>{octaveOf(listener.midi)}</sub>{/if}</span>
+              {#if openString >= 0}<span>{STRING_NAMES[openString]} string</span>{/if}
+            </p>
+            <svg class="gauge" viewBox="0 0 200 30" aria-hidden="true">
+              <rect class="track" x="0" y="8" width="200" height="14" rx="7" />
+              <rect class="zone" x="90" y="4" width="20" height="22" rx="4" />
+              {#each [-40, -20, 20, 40] as tick (tick)}
+                <rect class="tick" x={99.5 + tick * 2} y="11" width="1" height="8" />
+              {/each}
+              {#if listener.midi !== null}
+                <rect class="needle" x={98 + Math.max(-50, Math.min(50, listener.cents)) * 2} y="1" width="4" height="28" rx="2" />
+              {/if}
+            </svg>
+            <p class="tuner-text">{tunerText}</p>
+          </div>
+        </div>
+      {/if}
     {/if}
   </section>
 </div>

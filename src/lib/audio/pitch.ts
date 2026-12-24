@@ -16,18 +16,15 @@ export function detectPitch(samples: Float32Array, sampleRate: number): Pitch | 
   const longest = Math.min(Math.ceil(sampleRate / LOWEST_HZ), size >> 1);
   const shortest = Math.floor(sampleRate / HIGHEST_HZ);
 
-  // Similarity between the sound and a delayed copy of itself, for each delay.
+  // Similarity between the sound and a delayed copy of itself, for each delay. Matches for every
+  // delay at once come from a Fourier transform, which is many times quicker than one at a time.
+  const matches = autocorrelate(samples, longest);
   const similarity = new Float32Array(longest + 1);
+  let energy = 0;
+  for (const s of samples) energy += 2 * s * s;
   for (let lag = 0; lag <= longest; lag++) {
-    let match = 0;
-    let energy = 0;
-    for (let i = 0; i < size - lag; i++) {
-      const a = samples[i]!;
-      const b = samples[i + lag]!;
-      match += a * b;
-      energy += a * a + b * b;
-    }
-    similarity[lag] = energy > 0 ? (2 * match) / energy : 0;
+    if (lag > 0) energy -= samples[lag - 1]! ** 2 + samples[size - lag]! ** 2;
+    similarity[lag] = energy > 0 ? (2 * matches[lag]!) / energy : 0;
   }
 
   // The highest point of each positive hump, ignoring the one at zero delay.
@@ -59,6 +56,77 @@ export function detectPitch(samples: Float32Array, sampleRate: number): Pitch | 
     frequency: sampleRate / (peak + shift),
     clarity: Math.min(1, middle - ((left - right) * shift) / 4),
   };
+}
+
+const fourier = new Map<number, { cos: Float64Array; sin: Float64Array; order: Uint32Array }>();
+
+/** Prepares a transform of `n` points, a power of two, once. */
+function tables(n: number) {
+  let t = fourier.get(n);
+  if (t) return t;
+  const bits = Math.log2(n);
+  const order = new Uint32Array(n);
+  for (let i = 0; i < n; i++) {
+    let r = 0;
+    for (let b = 0; b < bits; b++) r |= ((i >> b) & 1) << (bits - 1 - b);
+    order[i] = r;
+  }
+  const angles = Array.from({ length: n / 2 }, (_, i) => (-2 * Math.PI * i) / n);
+  t = { cos: Float64Array.from(angles, Math.cos), sin: Float64Array.from(angles, Math.sin), order };
+  fourier.set(n, t);
+  return t;
+}
+
+/** Fast Fourier transform in place. `inverse` leaves out the division by n. */
+function transform(re: Float64Array, im: Float64Array, inverse: boolean) {
+  const n = re.length;
+  const { cos, sin, order } = tables(n);
+  for (let i = 0; i < n; i++) {
+    const j = order[i]!;
+    if (j > i) {
+      const r = re[i]!;
+      re[i] = re[j]!;
+      re[j] = r;
+      const m = im[i]!;
+      im[i] = im[j]!;
+      im[j] = m;
+    }
+  }
+  for (let size = 2; size <= n; size *= 2) {
+    const half = size / 2;
+    const step = n / size;
+    for (let start = 0; start < n; start += size) {
+      for (let k = 0; k < half; k++) {
+        const c = cos[k * step]!;
+        const s = inverse ? -sin[k * step]! : sin[k * step]!;
+        const a = start + k;
+        const b = a + half;
+        const tr = re[b]! * c - im[b]! * s;
+        const ti = re[b]! * s + im[b]! * c;
+        re[b] = re[a]! - tr;
+        im[b] = im[a]! - ti;
+        re[a] = re[a]! + tr;
+        im[a] = im[a]! + ti;
+      }
+    }
+  }
+}
+
+/** For each delay up to `longest`, the sum of each sample times the one that many samples later. */
+function autocorrelate(samples: Float32Array, longest: number): Float64Array {
+  // Padding stops the end wrapping round onto the start, for the delays we need.
+  const n = 2 ** Math.ceil(Math.log2(samples.length + longest + 1));
+  const re = new Float64Array(n);
+  const im = new Float64Array(n);
+  re.set(samples);
+  transform(re, im, false);
+  for (let i = 0; i < n; i++) {
+    re[i] = re[i]! ** 2 + im[i]! ** 2;
+    im[i] = 0;
+  }
+  transform(re, im, true);
+  for (let i = 0; i <= longest; i++) re[i] = re[i]! / n;
+  return re;
 }
 
 /** Nearest note, and how far from it in hundredths of a semitone. */

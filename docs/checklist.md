@@ -14,7 +14,7 @@ A release is complete when its learner review is ticked, and only the learner ti
 | Before development | 7 | 7 |
 | [Release 1: see a scale](backlog/release-1.md) | 19 | 19 |
 | [Release 2: connect the neck](backlog/release-2.md) | 14 | 14 |
-| [Release 3: listen to me](backlog/release-3.md) | 2 | 10 |
+| [Release 3: listen to me](backlog/release-3.md) | 5 | 10 |
 | [Release 4: hear it](backlog/release-4.md) | 0 | 11 |
 | [Release 5: practise and test](backlog/release-5.md) | 0 | 9 |
 | [Release 6: recognise chords (stretch)](backlog/release-6.md) | 0 | 7 |
@@ -79,12 +79,12 @@ A release is complete when its learner review is ticked, and only the learner ti
 
 - [x] **R3-11** Add first-use help: welcome, tour, help button, panel notes and tips (US-22)
 - [x] **R3-01** Settle the listening approach using the trial results (US-15, US-16)
-- [ ] **R3-02** Add microphone start, stop and listening indicator (US-16)
+- [x] **R3-02** Add microphone start, stop and listening indicator (US-16)
 - [ ] **R3-03** Build single-note detection (US-15, US-16)
 - [ ] **R3-04** Ignore silence and background noise (US-16)
 - [ ] **R3-05** Add the tuner (US-15)
-- [ ] **R3-06** Highlight the note being played (US-16)
-- [ ] **R3-07** Handle refused permission and quiet signals (US-16)
+- [x] **R3-06** Highlight the note being played (US-16)
+- [x] **R3-07** Handle refused permission and quiet signals (US-16)
 - [ ] **R3-08** Test the release (US-15, US-16, US-22)
 - [ ] **R3-09** Learner review (US-15, US-16, US-22)
 

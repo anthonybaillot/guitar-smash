@@ -21,6 +21,10 @@ Free, with nothing to install and no account. Works on computers, tablets and ph
 - See shapes you can play for each chord.
 - Follow arpeggios in numbered order, using compact shapes that keep your hand in one place or a fingering that follows the scale.
 
+**Listen to your guitar**
+- Tap **Listen** and play through your amp: each note lights up on the neck as you play it, brightest where it sits in the position you're learning, and grey if it's outside the scale.
+- Tune up with the tuner, which shows how many cents flat or sharp each string is.
+
 **Make it yours**
 - Pick out roots, 3rds and 5ths by colour and shape.
 - Label notes with their names or intervals, or hide the labels to test yourself.
@@ -36,6 +40,8 @@ Free, with nothing to install and no account. Works on computers, tablets and ph
 
 Guitar Smash is a set of static files. All the music theory is worked out on your device, with no server behind it. There are no ads or tracking, and your settings stay in your browser.
 
+The microphone is only used when you tap **Listen**. Sound is analysed on your device as it arrives, and is never recorded or sent anywhere.
+
 ### Use it in airplane mode
 
 Open the app once while you're online. After that it opens and works with no connection, and picks up new versions when you're next online.
@@ -46,9 +52,8 @@ To open it like any other app, add it to your device:
 
 ## Coming next
 
-1. **Listen to me:** tune up, and see the notes you play light up on the neck using your device's microphone.
-2. **Hear it:** play notes, scales and arpeggios, with a metronome and a drone to practise over.
-3. **Practise and test:** guided exercises and quizzes.
+1. **Hear it:** play notes, scales and arpeggios, with a metronome and a drone to practise over.
+2. **Practise and test:** guided exercises and quizzes.
 
 See the [progress checklist](docs/checklist.md) for what's done and what's planned.
 

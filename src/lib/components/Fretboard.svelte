@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { DrawnNote } from '../board';
+  import type { DrawnNote, HeardSpot } from '../board';
   import { LAST_FRET, STRING_NAMES } from '../music/guitar';
   import { pretty, type Role } from '../music/theory';
   import type { ScaleRole } from '../view';
@@ -23,8 +23,26 @@
     leftHanded: boolean;
     /** Shrink the board to fit this height, down to a readable minimum. */
     maxHeight: number;
+    /** Where the note being played can be found, while listening. */
+    heard?: HeardSpot[];
+    /** The name of the note being played, for when it is outside the scale. */
+    heardName?: string;
   }
-  let { notes, title, labels, highlights, chord, muted, changed, zoom, compact, leftHanded, maxHeight }: Props = $props();
+  let {
+    notes,
+    title,
+    labels,
+    highlights,
+    chord,
+    muted,
+    changed,
+    zoom,
+    compact,
+    leftHanded,
+    maxHeight,
+    heard = [],
+    heardName = '',
+  }: Props = $props();
 
   const INLAYS = [3, 5, 7, 9, 15, 17, 19, 21];
   const TOUCH = 46;
@@ -78,6 +96,12 @@
       .filter((n) => n.fret >= view.from && n.fret < view.from + view.count)
       .filter((n) => !(muted?.includes(n.string) && n.fret === shapeFret))
       .toSorted((a, b) => LAYERS.indexOf(a.look) - LAYERS.indexOf(b.look)),
+  );
+
+  const inView = (fret: number) => fret >= view.from && fret < view.from + view.count;
+  // The place in this position last, so it is drawn on top.
+  const heardInView = $derived(
+    heard.filter((h) => inView(h.fret)).toSorted((a, b) => (a.look === 'here' ? 1 : 0) - (b.look === 'here' ? 1 : 0)),
   );
 
   const x = (fret: number) => {
@@ -182,6 +206,22 @@
             <text class="faded-text" x={cx} y={cy} font-size={Math.max(11, radius * 0.68)}>{text(n)}</text>
           {/if}
         {/each}
+        {#each heardInView as h (`${h.string}-${h.fret}`)}
+          {@const cx = x(h.fret)}
+          {@const cy = y(h.string)}
+          <g class="heard {h.look}" data-heard={h.look} data-outside={h.inScale ? undefined : ''} data-string={h.string} data-fret={h.fret}>
+            {#if !h.inScale}
+              <circle class="outside" {cx} {cy} r={radius * 0.82} />
+              <text x={cx} y={cy + 0.5} font-size={Math.max(12, radius * 0.8)} fill="var(--dark)"
+                >{labels === 'none' ? '' : pretty(heardName)}</text
+              >
+            {/if}
+            {#if h.look === 'here'}
+              <circle class="glow" {cx} {cy} r={radius * 1.3} />
+            {/if}
+            <circle class="ring" {cx} {cy} r={radius * (h.look === 'here' ? 1.3 : 1.2)} />
+          </g>
+        {/each}
       </svg>
     {/if}
     <div class="sr-only">
@@ -284,5 +324,33 @@
     fill: none;
     stroke: #5dffb4;
     stroke-width: 4;
+  }
+  /* A note being played, while listening (US-16). */
+  .ring {
+    fill: none;
+    stroke: #fff;
+  }
+  .here .ring {
+    stroke-width: 5;
+  }
+  .glow {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 14;
+    opacity: 0.3;
+  }
+  .elsewhere .ring {
+    stroke-width: 2.5;
+    opacity: 0.6;
+  }
+  .elsewhere .outside,
+  .elsewhere text {
+    opacity: 0.6;
+  }
+  .outside {
+    fill: #a9a39f;
+    stroke: var(--dark);
+    stroke-dasharray: 4 3;
+    stroke-width: 2;
   }
 </style>

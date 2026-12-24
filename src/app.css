@@ -567,3 +567,152 @@ dialog::backdrop {
     margin-bottom: auto;
   }
 }
+
+/* Listening (US-15, US-16) */
+.listening {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 6px 4px;
+}
+.listening p {
+  flex: 1;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.listening button {
+  flex: none;
+  padding-block: 6px;
+}
+.dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--root);
+  box-shadow: 0 0 0 3px #d2341d50;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}
+.tools {
+  display: flex;
+  gap: 8px;
+}
+header .listen {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 16px 4px 12px;
+  border-radius: 22px;
+}
+.bar .listen {
+  flex: none;
+  width: 48px;
+  padding: 0;
+}
+.bar .listen .label {
+  display: none;
+}
+.listen.on {
+  border: 3px solid var(--root);
+}
+.listen.on .mic {
+  color: var(--root);
+}
+.listen.on[aria-expanded='true'] .mic {
+  color: var(--root-light);
+}
+.privacy {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 15px;
+}
+.problem {
+  max-width: 60ch;
+  margin: 0;
+  padding: 8px 10px;
+  border: 2px solid var(--root);
+  border-radius: 10px;
+  background: var(--panel);
+  line-height: 1.4;
+}
+.problem p {
+  margin: 0 0 6px;
+}
+.problem .small {
+  margin: 6px 0 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.level {
+  align-self: center;
+  width: 160px;
+  height: 22px;
+}
+.waiting {
+  align-self: center;
+  font-weight: 600;
+}
+.group-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+.tuner {
+  display: grid;
+  gap: 4px;
+  max-width: 360px;
+}
+.tuned-note {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.tuned-note sub {
+  font-size: 18px;
+  vertical-align: baseline;
+}
+.tuned-note > span:not(.tuned-name) {
+  font-size: 15px;
+  font-weight: 600;
+}
+.gauge {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gauge .track {
+  fill: var(--panel);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.gauge .zone {
+  fill: #2e9e6a60;
+}
+.gauge .tick {
+  fill: var(--line);
+}
+.gauge .needle {
+  fill: var(--ink);
+}
+.tuned .gauge .needle {
+  fill: #1f8f5a;
+}
+.tuner-text {
+  margin: 0;
+  font-weight: 700;
+}

@@ -2,15 +2,17 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures';
 import { open } from './helpers';
 
-const PANELS = ['scale', 'chords', 'view'] as const;
+const PANELS = ['scale', 'chords', 'view', 'listen'] as const;
 
 for (const colorScheme of ['light', 'dark'] as const)
   test(`has no detectable WCAG 2.2 AA problems in ${colorScheme} mode`, async ({ page }) => {
+    test.setTimeout(90_000); // every panel in five views
     await page.emulateMedia({ colorScheme });
     for (const query of ['', '?keep=root&labels=intervals', '?chord=7&type=7th&show=both', '?chord=6&play=shape', '?show=whole']) {
       await page.goto(`/${query}`);
       await expect(page.locator('[data-note]').first()).toBeAttached();
-      for (const panel of [null, ...PANELS]) {
+      // The Listen panel is the same in every view.
+      for (const panel of [null, ...PANELS.filter((p) => p !== 'listen' || !query)]) {
         if (panel) await open(page, panel);
         const { violations } = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])

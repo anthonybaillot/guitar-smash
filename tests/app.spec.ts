@@ -141,7 +141,7 @@ for (const [width, height] of [
     await pressScale(page, /Mixolydian/);
     await pressScale(page, /as root/);
     await pressScale(page, /Phrygian/); // gives a long message about what changed
-    const check = async (panel: 'scale' | 'chords' | 'view' | null, notes: number) => {
+    const check = async (panel: 'scale' | 'chords' | 'view' | 'listen' | null, notes: number) => {
       if (panel) await open(page, panel);
       else await page.keyboard.press('Escape');
       await expect(board(page)).toBeInViewport({ ratio: 0.99 });
@@ -158,7 +158,7 @@ for (const [width, height] of [
           panelBox.y >= boardBox.y + boardBox.height || panelBox.x >= boardBox.x + boardBox.width,
         ).toBe(true);
     };
-    for (const panel of ['scale', 'chords', 'view', null] as const) await check(panel, 18);
+    for (const panel of ['scale', 'chords', 'view', 'listen', null] as const) await check(panel, 18);
     // The fullest case: two positions, a long chord name and two messages.
     await pressView(page, 'Next position too');
     await check('view', 18);

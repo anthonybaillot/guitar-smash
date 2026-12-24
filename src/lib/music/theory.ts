@@ -100,3 +100,18 @@ export function keyForRoot(rootChroma: number, mode: Mode): Key {
   const degree = MODES.indexOf(mode);
   return KEYS.find((key) => chromaOf(majorNotes(key)[degree]!) === rootChroma)!;
 }
+
+/**
+ * A note's name, without its octave: spelt as in the scale, or with the scale's kind of accidental
+ * if it is outside it. 61 is C# in A major, Db in Ab major.
+ */
+export function noteName(midiNumber: number, scale: GuitarScale): string {
+  const chroma = ((midiNumber % 12) + 12) % 12;
+  const own = scale.notes.find((n) => n.chroma === chroma);
+  if (own) return own.name;
+  const flats = scale.notes.some((n) => n.name.includes('b'));
+  return Note.pitchClass(flats ? Note.fromMidi(midiNumber) : Note.fromMidiSharps(midiNumber));
+}
+
+/** Scientific octave number, so that middle C (60) is C4. */
+export const octaveOf = (midiNumber: number): number => Math.floor(midiNumber / 12) - 1;

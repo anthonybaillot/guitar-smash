@@ -1,7 +1,7 @@
 // Works out what to draw for a view. Contains no drawing code.
 import { arpeggioShapes, type ArpeggioShape } from './music/arpeggios';
 import { byPitch, chordsInKey, lowestFret, shapesFor, type Chord, type ChordShape } from './music/chords';
-import { boardNotes, type Location } from './music/guitar';
+import { allLocations, boardNotes, pitchAt, type Location } from './music/guitar';
 import { defaultStartFret, mainNotes, positionFrom, startFrets } from './music/positions';
 import { MODES, modeOfKey, pretty, type Mode, type ScaleNote } from './music/theory';
 import { scaleOf, type View } from './view';
@@ -137,4 +137,25 @@ export function notesToDraw(view: View): DrawnNote[] {
       .sort(byPitch)
       .forEach((n, i) => (n.order = i + 1));
   return notes;
+}
+
+/** Where a note that was heard can be played, and how strongly to show each place (US-16). */
+export interface HeardSpot extends Location {
+  /** "here" is in the position being shown. */
+  look: 'here' | 'elsewhere';
+  /** Notes outside the scale look different. */
+  inScale: boolean;
+}
+
+export function heardSpots(view: View, notes: DrawnNote[], midi: number): HeardSpot[] {
+  const inScale = scaleOf(view).notes.some((n) => n.chroma === ((midi % 12) + 12) % 12);
+  const places = allLocations().filter((l) => pitchAt(l) === midi);
+  const main = notes.filter((n) => n.look === 'main');
+  const isMain = (l: Location) => main.some((n) => n.string === l.string && n.fret === l.fret);
+  // Prefer a place among the bright notes. A note that isn't one of them, such as a scale note
+  // while a chord is showing, is still "here" if it is within the frets the position covers.
+  const frets = main.map((n) => n.fret);
+  const within = (l: Location) => l.fret >= Math.min(...frets) && l.fret <= Math.max(...frets);
+  const here = places.some(isMain) ? isMain : within;
+  return places.map((l) => ({ ...l, look: here(l) ? 'here' : 'elsewhere', inScale }));
 }

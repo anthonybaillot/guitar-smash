@@ -66,5 +66,6 @@ export default defineConfig({
   plugins: [svelte(), securityPolicy, offline()],
   // Inlined data: URIs would be blocked by the security policy.
   build: { assetsInlineLimit: 0 },
-  test: { include: ['src/**/*.test.ts'] },
+  // Sound tests work through seconds of audio, which takes a while on slower machines.
+  test: { include: ['src/**/*.test.ts'], testTimeout: 30_000 },
 });

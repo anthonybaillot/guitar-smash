@@ -81,6 +81,11 @@ export const GLOSSARY: { term: string; meaning: string }[] = [
     meaning:
       "A chord with a fourth note added, seven notes up the scale from the root.",
   },
+  {
+    term: "Cents",
+    meaning:
+      "Hundredths of a semitone. The tuner shows how many cents a string is flat (too low) or sharp (too high).",
+  },
 ];
 
 /** A short note for each group of controls, by panel. */
@@ -116,6 +121,12 @@ export const NOTES = {
       "Left-handed puts the nut on the right. It is remembered on this device, and not included in links you share.",
     share: "Copies a link that opens exactly what you can see now.",
   },
+  listen: {
+    microphone:
+      "Play through your amp and the notes you play light up on the neck. A bright ring is where the note is in this position, and fainter rings are other places to play it. Grey notes are outside the scale. Works best with one note at a time and the device near the amp.",
+    tuner:
+      "Play one open string at a time and let it ring. Tighten the string if it is flat, and loosen it if it is sharp, until it says in tune.",
+  },
 } as const;
 
 export const TIPS = {
@@ -123,6 +134,8 @@ export const TIPS = {
     `Choose Chord shape to see ${chord} as a chord to strum.`,
   shape: () =>
     "× marks a string not to play. Shape lists other places to play this chord.",
+  listen: () =>
+    "Play a note. A bright ring shows where it is in this position. Tap Stop to turn the microphone off.",
 } as const;
 export type Tip = keyof typeof TIPS;
 
