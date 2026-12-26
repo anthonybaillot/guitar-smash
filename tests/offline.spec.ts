@@ -1,4 +1,5 @@
-// Serves the build from /guitar-smash/, like GitHub Pages, on a server each test can stop or change.
+// Serves the build from a sub-path, as GitHub Pages did before the custom domain, to check that relative
+// paths work anywhere. Each test can stop or change the server.
 import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -72,7 +73,7 @@ test('shows a new version on the next visit, then keeps it for offline use', asy
   const oldCaches = await page.evaluate(() => caches.keys());
   edit = (file, body) =>
     file === 'index.html'
-      ? body.replace('<title>Guitar Smash', '<title>New version')
+      ? body.replace('<title>fretmode.com', '<title>New version')
       : file === 'sw.js'
         ? body.replace(/VERSION = '\w+'/, "VERSION = 'next'")
         : body;

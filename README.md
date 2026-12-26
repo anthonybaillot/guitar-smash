@@ -1,12 +1,12 @@
-# Guitar Smash
+# fretmode.com
 
 Learn your way around the guitar neck: scales, modes, chords and arpeggios, in every key.
 
-## ▶ [Open Guitar Smash](https://anthonybaillot.github.io/guitar-smash/)
+## ▶ [Open fretmode.com](https://fretmode.com/)
 
 Free, with nothing to install and no account. Works on computers, tablets and phones, **even in airplane mode**.
 
-![Guitar Smash showing an E minor 7 arpeggio on the fretboard, with each note numbered in playing order](docs/images/arpeggio.png)
+![fretmode.com showing an E minor 7 arpeggio on the fretboard, with each note numbered in playing order](docs/images/arpeggio.png)
 
 ## What you can do
 
@@ -38,7 +38,7 @@ Free, with nothing to install and no account. Works on computers, tablets and ph
 
 ## Entirely in your browser
 
-Guitar Smash is a set of static files. All the music theory is worked out on your device, with no server behind it. There are no ads or tracking, and your settings stay in your browser.
+fretmode.com is a set of static files. All the music theory is worked out on your device, with no server behind it. There are no ads or tracking, and your settings stay in your browser.
 
 The microphone is only used when you tap **Listen**. Sound is analysed on your device as it arrives, and is never recorded or sent anywhere.
 
@@ -82,6 +82,6 @@ Every push to `main` is tested in Chromium, Edge, Firefox and WebKit (Safari's e
 
 ## Licence
 
-Guitar Smash is free to use, copy, change and share under the [MIT licence](LICENSE). If you reuse the code, keep the copyright notice and licence with it.
+fretmode.com is free to use, copy, change and share under the [MIT licence](LICENSE). If you reuse the code, keep the copyright notice and licence with it.
 
 Copyright (c) 2026 Anthony Baillot

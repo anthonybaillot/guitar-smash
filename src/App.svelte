@@ -318,7 +318,7 @@
 
 <div class="app" class:open={panel}>
   <header>
-    <div class="logo">Guitar Smash</div>
+    <div class="logo">fretmode.com</div>
     {#if !headerHidden}
       <div class="tools">
         {@render listenToggle()}
@@ -724,7 +724,7 @@
     {@attach (d: HTMLDialogElement) => d.showModal()}
     onclose={() => remember(() => (seen.welcomed = true))}
   >
-    <h2 id="welcome-title">Welcome to Guitar Smash</h2>
+    <h2 id="welcome-title">Welcome to fretmode.com</h2>
     <p>See scales, modes, chords and arpeggios on the neck of your guitar, in any key.</p>
     <form method="dialog" class="actions">
       <button class="primary" value="tour" onclick={startTour}>Show me around</button>

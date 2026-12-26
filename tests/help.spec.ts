@@ -7,7 +7,7 @@ import { inPanel, open, pressChords, pressScale } from './helpers';
 
 test.use({ freshVisitor: true });
 
-const welcome = (page: Page) => page.getByRole('dialog', { name: 'Welcome to Guitar Smash' });
+const welcome = (page: Page) => page.getByRole('dialog', { name: 'Welcome to fretmode.com' });
 const tourStep = (page: Page) => page.locator('dialog.tour');
 const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 

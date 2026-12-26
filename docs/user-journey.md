@@ -1,6 +1,6 @@
 # User journey
 
-Who Guitar Smash is for, what they are trying to do, and where the app helps.
+Who fretmode.com is for, what they are trying to do, and where the app helps.
 The [user stories](user-stories.md) turn this into testable requirements.
 
 ## Primary user: the modal learner

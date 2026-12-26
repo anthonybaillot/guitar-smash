@@ -61,7 +61,7 @@ function offline(): Plugin {
 }
 
 export default defineConfig({
-  // Relative paths, so the build works from GitHub Pages' /guitar-smash/ sub-path.
+  // Relative paths, so the build works at fretmode.com and from any sub-path.
   base: './',
   plugins: [svelte(), securityPolicy, offline()],
   // Inlined data: URIs would be blocked by the security policy.
