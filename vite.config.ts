@@ -45,6 +45,8 @@ function offline(): Plugin {
       // Every browser with service workers supports .woff2, so skip the .woff copies.
       const files = readdirSync(outDir, { recursive: true, withFileTypes: true })
         .filter((f) => f.isFile() && f.name !== 'sw.js' && !f.name.endsWith('.woff'))
+        // The recording page is temporary and not part of the app (R3-03).
+        .filter((f) => !/listen-trial/.test(f.name))
         .map((f) => join(f.parentPath, f.name).slice(outDir.length + 1))
         .sort();
       const source = readFileSync('src/service-worker.js', 'utf8');
@@ -65,7 +67,10 @@ export default defineConfig({
   base: './',
   plugins: [svelte(), securityPolicy, offline()],
   // Inlined data: URIs would be blocked by the security policy.
-  build: { assetsInlineLimit: 0 },
+  build: {
+    assetsInlineLimit: 0,
+    rolldownOptions: { input: { index: 'index.html', 'listen-trial': 'listen-trial.html' } },
+  },
   // Sound tests work through seconds of audio, which takes a while on slower machines.
   test: { include: ['src/**/*.test.ts'], testTimeout: 30_000 },
 });
