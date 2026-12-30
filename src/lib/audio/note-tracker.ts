@@ -13,8 +13,13 @@ const QUIETEST = 0.0005;
 const ABOVE_BACKGROUND = 4;
 /** The background estimate falls at once, and rises gradually only while there is no note. */
 const DOUBLING_SECONDS = 0.5;
-/** A block this many times louder than the ones before it is a new pluck. */
+/** A block this many times louder than any in the last moment is a new pluck. */
 const JUMP = 2;
+/**
+ * The last moment: a little over one cycle of the low E string. Loudness rises and falls within
+ * each cycle, and a shorter look back mistakes that for a pluck.
+ */
+const LOOK_BACK_MS = 15;
 const BETWEEN_PLUCKS_MS = 50;
 /** Wait for nearly three cycles of the low E string after a pluck. Less gives false octaves. */
 const SETTLE_MS = 32;
@@ -30,6 +35,8 @@ const READINGS = 8;
 const TUNER_WINDOW_MS = 128;
 const TUNER_EVERY = 4;
 const TUNER_READINGS = 5;
+/** Semitones above a note of its 2nd, 3rd and 4th harmonics. */
+const OVERTONES = [12, 19, 24];
 
 export interface Heard {
   midi: number;
@@ -58,12 +65,16 @@ export class NoteTracker {
   #fine: number[] = [];
   #background = QUIETEST / ABOVE_BACKGROUND;
   #rise: number;
-  #recent = [0, 0, 0, 0];
+  #recent: number[];
   /** Samples since the last pluck. Infinity until the first one, such as when starting mid-note. */
   #sincePluck = Infinity;
   #quiet = 0;
   #unclear = 0;
   #previous: number | null = null;
+  #plucks = 0;
+  /** The last note, even after it has stopped showing, and `#plucks` when it began. */
+  #lastNote: number | null = null;
+  #notePlucks = -1;
   #previousCents = 0;
   #cents: number[] = [];
 
@@ -71,6 +82,7 @@ export class NoteTracker {
     this.#buffer = new Float32Array(this.#samples(TUNER_WINDOW_MS));
     this.#window = this.#samples(WINDOW_MS);
     this.#rise = 2 ** (BLOCK / sampleRate / DOUBLING_SECONDS);
+    this.#recent = Array.from({ length: Math.ceil(this.#samples(LOOK_BACK_MS) / BLOCK) }, () => 0);
   }
 
   /** Takes the next piece of sound, of any length that is a multiple of 128. Returns the note. */
@@ -88,6 +100,7 @@ export class NoteTracker {
       if (this.#isPluck(level, this.#sincePluck - fromBlock)) {
         this.#sincePluck = fromBlock;
         this.#previous = null;
+        this.#plucks++;
       }
     }
 
@@ -103,7 +116,7 @@ export class NoteTracker {
     // Use only sound made since the pluck, so the last note doesn't linger in the reading.
     const size = Math.min(this.#window, this.#sincePluck);
     const pitch = detectPitch(this.#buffer.subarray(this.#buffer.length - size), this.sampleRate);
-    const reading = pitch && pitch.clarity >= CLEAR ? nearestNote(pitch.frequency) : null;
+    const reading = pitch && pitch.clarity >= CLEAR ? this.#sameString(nearestNote(pitch.frequency)) : null;
     const midi = reading?.midi ?? null;
 
     if (reading && midi === this.note?.midi) {
@@ -116,6 +129,8 @@ export class NoteTracker {
       this.#unclear = 0;
       this.#cents = [this.#previousCents, reading.cents];
       this.#fine = [];
+      this.#notePlucks = this.#plucks;
+      this.#lastNote = reading.midi;
       this.note = { midi: reading.midi, cents: median(this.#cents) };
     } else {
       this.#unclear += hop.length;
@@ -126,12 +141,24 @@ export class NoteTracker {
     return this.note;
   }
 
+  /**
+   * A string can't jump to one of its own overtones by itself. As a note fades, a phone or computer
+   * microphone can lose its lowest frequency and hear an overtone instead: an octave above, an
+   * octave and a fifth, or two octaves. So until the next pluck, a reading of one of those is the
+   * last note, even if it had faded out.
+   */
+  #sameString(reading: { midi: number; cents: number }) {
+    const last = this.#lastNote;
+    const overtone = last !== null && OVERTONES.includes(reading.midi - last);
+    return overtone && this.#plucks === this.#notePlucks ? { midi: last, cents: reading.cents } : reading;
+  }
+
   /** Follows the background noise, and says whether a block, this long after the last pluck, is one. */
   #isPluck(level: number, afterLast: number): boolean {
     if (level < this.#background) this.#background = level;
     else if (!this.note) this.#background = Math.max(this.#background, 1e-6) * this.#rise;
     this.threshold = Math.max(QUIETEST, this.#background * ABOVE_BACKGROUND);
-    const before = this.#recent.reduce((a, b) => a + b) / this.#recent.length;
+    const before = Math.max(...this.#recent);
     this.#recent = [...this.#recent.slice(1), level];
     return level >= this.threshold && level > before * JUMP && afterLast >= this.#samples(BETWEEN_PLUCKS_MS);
   }

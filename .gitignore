@@ -3,3 +3,8 @@ dist/
 test-results/
 playwright-report/
 *.local
+
+# The learner's raw test recordings. Chosen ones are copied, without device details, to tests/recordings.
+/recordings/
+# Left by Windows when files are copied in.
+*:Zone.Identifier
